@@ -150,6 +150,20 @@ namespace FlightLib
 
             return filas == 1;
         }
+
+        public bool EliminarCompañia(string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre))
+                return false;
+
+            string sql = "DELETE FROM compañias WHERE nombre = '" + nombre.Replace("'", "''") + "'";
+            using (SQLiteCommand command = new SQLiteCommand(sql, cnx))
+            {
+                int filas = command.ExecuteNonQuery();
+                return filas > 0;
+            }
+        }
+
         public bool BorrarTodasLasCompañias()
         {
             string sql = "DELETE FROM compañias";

@@ -86,6 +86,12 @@
     <Compile Include="DistanciaVuelo.Designer.cs">
       <DependentUpon>DistanciaVuelo.cs</DependentUpon>
     </Compile>
+    <Compile Include="GestiónCompañíasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GestiónCompañíasForm.Designer.cs">
+      <DependentUpon>GestiónCompañíasForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="InfoCompañia.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -152,6 +158,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FlightPlanAdder.resx">
       <DependentUpon>FlightPlanAdder.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GestiónCompañíasForm.resx">
+      <DependentUpon>GestiónCompañíasForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="InfoCompañia.resx">
       <DependentUpon>InfoCompañia.cs</DependentUpon>

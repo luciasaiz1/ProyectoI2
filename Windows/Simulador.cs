@@ -28,6 +28,7 @@ namespace Windows
         private double escala = 1;
         private double maxX = 1;
         private double maxY = 1;
+        private List<string> registroCambiosVelocidad = new List<string>();
 
         //CONSTRUCTOR
         public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo)
@@ -61,8 +62,22 @@ namespace Windows
             reloj.Stop();
 
             InfoVuelo info = new InfoVuelo(avioSeleccionat);
+            double velPrevia = avioSeleccionat.GetVelocidad();
             if (info.ShowDialog() == DialogResult.OK)
             {
+                if (avioSeleccionat.GetVelocidad() != velPrevia)
+                {
+                    string tel = llistaVuelos.GetTelefonoCompañia(avioSeleccionat.GetCompany());
+                    string mail = llistaVuelos.GetCorreoCompañia(avioSeleccionat.GetCompany());
+                    registroCambiosVelocidad.Add(
+                        "Vuelo: " + avioSeleccionat.GetId() +
+                        " | Compañía: " + avioSeleccionat.GetCompany() +
+                        " | Teléfono: " + tel +
+                        " | Correo: " + mail +
+                        " | Velocidad anterior: " + velPrevia.ToString("F2") +
+                        " -> Nueva velocidad: " + avioSeleccionat.GetVelocidad().ToString("F2")
+                    );
+                }
                 conflictoRevisado = true;
                 ComprobarNuevasVelocidades();
             }
@@ -345,8 +360,37 @@ namespace Windows
 
             if (respuesta == DialogResult.Yes)
             {
+                // Guardamos las velocidades antes de resolver los conflictos
+                double[] velocidadesAntes = new double[llistaVuelos.GetCount()];
+                int k = 0;
+                while (k < llistaVuelos.GetCount())
+                {
+                    velocidadesAntes[k] = llistaVuelos.GetFlightPlan(k).GetVelocidad();
+                    k = k + 1;
+                }
+
                 if (llistaVuelos.ResolverConflictos(distanciaSeguridad, tiempoCiclo))
                 {
+                    // Guardamos los cambios de velocidad en el registro
+                    int j = 0;
+                    while (j < llistaVuelos.GetCount())
+                    {
+                        FlightPlan v = llistaVuelos.GetFlightPlan(j);
+                        if (v.GetVelocidad() != velocidadesAntes[j])
+                        {
+                            string tel = llistaVuelos.GetTelefonoCompañia(v.GetCompany());
+                            string mail = llistaVuelos.GetCorreoCompañia(v.GetCompany());
+                            registroCambiosVelocidad.Add(
+                                "Vuelo: " + v.GetId() + 
+                                " | Compañía: " + v.GetCompany() +
+                                " | Teléfono: " + tel +
+                                " | Correo: " + mail +
+                                " | Velocidad anterior: " + velocidadesAntes[j].ToString("F2") +
+                                " -> Nueva velocidad: " + v.GetVelocidad().ToString("F2")
+                            );
+                        }
+                        j = j + 1;
+                    }
                     MessageBox.Show("Todos los conflictos se han resuelto.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
@@ -605,6 +649,225 @@ namespace Windows
         private void button_volver_Click(object sender, EventArgs e)
         {
             Close();
+        }
+
+        private void button_exportarCambios_Click(object sender, EventArgs e)
+        {
+            if (registroCambiosVelocidad.Count == 0)
+            {
+                MessageBox.Show("No hay cambios de velocidad registrados para exportar.", "Exportar cambios", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            //Preguntamos si el usuario quiere exportar los cambios de velocidad a un archivo de texto, PDF o ambos
+            // Sí = Solo .txt | No = Solo .pdf | Cancelar = Ambas cosas
+            DialogResult opcion = MessageBox.Show(
+                "¿En qué formato quieres exportar los cambios de velocidad?\n\n" +
+                "• SÍ: Solo fichero de texto (.txt)\n" +
+                "• NO: Solo documento PDF (.pdf)\n" +
+                "• CANCELAR: Ambas cosas (.txt y .pdf)",
+                "Formato de exportación",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question
+            );
+
+            bool exportarTxt = false;
+            bool exportarPdf = false;
+
+            if (opcion == DialogResult.Yes)
+            {
+                exportarTxt = true;
+            }
+            else if (opcion == DialogResult.No)
+            {
+                exportarPdf = true;
+            }
+            else if (opcion == DialogResult.Cancel)
+            {
+                exportarTxt = true;
+                exportarPdf = true;
+            }
+            else
+            {
+                return;
+            }
+
+            string mensajesExito = "";
+
+            if (exportarTxt)
+            {
+                SaveFileDialog saveTxt = new SaveFileDialog();
+                saveTxt.Title = "Guardar informe en formato TXT";
+                saveTxt.Filter = "Text Files (*.txt)|*.txt";
+                saveTxt.FileName = "cambios_velocidad.txt";
+
+                if (saveTxt.ShowDialog() == DialogResult.OK)
+                {
+                    ExportarInformeTxt(saveTxt.FileName);
+                    mensajesExito = mensajesExito + "- TXT guardado en: " + saveTxt.FileName + "\n";
+                }
+            }
+
+            if (exportarPdf)
+            {
+                SaveFileDialog savePdf = new SaveFileDialog();
+                savePdf.Title = "Guardar informe en formato PDF";
+                savePdf.Filter = "PDF Files (*.pdf)|*.pdf";
+                savePdf.FileName = "cambios_velocidad.pdf";
+
+                if (savePdf.ShowDialog() == DialogResult.OK)
+                {
+                    ExportarInformePdf(savePdf.FileName);
+                    mensajesExito = mensajesExito + "- PDF guardado en: " + savePdf.FileName + "\n";
+                }
+            }
+
+            if (mensajesExito != "")
+            {
+                MessageBox.Show("Exportación completada:\n\n" + mensajesExito, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        // Exporta el informe de cambios de velocidad a un archivo de texto
+        private void ExportarInformeTxt(string rutaArchivo)
+        {
+            StreamWriter sw = new StreamWriter(rutaArchivo);
+            sw.WriteLine("INFORME DE CAMBIOS DE VELOCIDAD POR CONFLICTO");
+            sw.WriteLine("==============================================");
+
+            int i = 0;
+            while (i < registroCambiosVelocidad.Count)
+            {
+                sw.WriteLine(registroCambiosVelocidad[i]);
+                i = i + 1;
+            }
+
+            sw.Close();
+        }
+
+        // Exporta el informe de cambios de velocidad a un archivo PDF
+        private void ExportarInformePdf(string rutaArchivo)
+        {
+            List<string> lineas = new List<string>();
+            lineas.Add("INFORME DE CAMBIOS DE VELOCIDAD POR CONFLICTO");
+            lineas.Add("==============================================");
+
+            int i = 0;
+            while (i < registroCambiosVelocidad.Count)
+            {
+                string registro = registroCambiosVelocidad[i];
+                int marcadorVel = registro.IndexOf(" | Velocidad anterior:");
+
+                if (marcadorVel > 0)
+                {
+                    string parteContacto = registro.Substring(0, marcadorVel);
+                    string parteVelocidad = "   " + registro.Substring(marcadorVel + 3);
+                    lineas.Add(EscaparTextoPdf(parteContacto));
+                    lineas.Add(EscaparTextoPdf(parteVelocidad));
+                }
+                else
+                {
+                    lineas.Add(EscaparTextoPdf(registro));
+                }
+
+                lineas.Add("");
+                i = i + 1;
+            }
+
+            System.Text.StringBuilder streamContenido = new System.Text.StringBuilder();
+            streamContenido.AppendLine("BT");
+            streamContenido.AppendLine("/F1 9 Tf");
+            streamContenido.AppendLine("30 755 Td");
+            streamContenido.AppendLine("12 TL");
+
+            int j = 0;
+            while (j < lineas.Count)
+            {
+                if (j == 0)
+                {
+                    streamContenido.AppendLine("(" + lineas[j] + ") Tj");
+                }
+                else
+                {
+                    streamContenido.AppendLine("T* (" + lineas[j] + ") Tj");
+                }
+                j = j + 1;
+            }
+
+            streamContenido.AppendLine("ET");
+
+            string contenidoStream = streamContenido.ToString();
+            int longitudStream = System.Text.Encoding.ASCII.GetByteCount(contenidoStream);
+
+            System.Text.StringBuilder pdf = new System.Text.StringBuilder();
+            List<int> offsets = new List<int>();
+
+            pdf.Append("%PDF-1.4\n");
+
+            offsets.Add(pdf.Length);
+            pdf.Append("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+            offsets.Add(pdf.Length);
+            pdf.Append("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+            offsets.Add(pdf.Length);
+            pdf.Append("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n");
+
+            offsets.Add(pdf.Length);
+            pdf.Append("4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n");
+
+            offsets.Add(pdf.Length);
+            pdf.Append("5 0 obj\n<< /Length " + longitudStream + " >>\nstream\n");
+            pdf.Append(contenidoStream);
+            pdf.Append("endstream\nendobj\n");
+
+            int offsetXref = pdf.Length;
+            pdf.Append("xref\n");
+            pdf.Append("0 " + (offsets.Count + 1) + "\n");
+            pdf.Append("0000000000 65535 f \n");
+
+            int k = 0;
+            while (k < offsets.Count)
+            {
+                pdf.Append(offsets[k].ToString("D10") + " 00000 n \n");
+                k = k + 1;
+            }
+
+            pdf.Append("trailer\n");
+            pdf.Append("<< /Size " + (offsets.Count + 1) + " /Root 1 0 R >>\n");
+            pdf.Append("startxref\n");
+            pdf.Append(offsetXref + "\n");
+            pdf.Append("%%EOF");
+
+            File.WriteAllText(rutaArchivo, pdf.ToString(), System.Text.Encoding.ASCII);
+        }
+
+        private string EscaparTextoPdf(string texto)
+        {
+            if (texto == null)
+            {
+                return "";
+            }
+
+            // Escapamos los caracteres especiales para que el texto sea válido en un PDF
+            string limpio = texto
+                .Replace("\\", "\\\\")
+                .Replace("(", "\\(")
+                .Replace(")", "\\)")
+                .Replace("á", "a").Replace("à", "a").Replace("ä", "a").Replace("â", "a")
+                .Replace("é", "e").Replace("è", "e").Replace("ë", "e").Replace("ê", "e")
+                .Replace("í", "i").Replace("ì", "i").Replace("ï", "i").Replace("î", "i")
+                .Replace("ó", "o").Replace("ò", "o").Replace("ö", "o").Replace("ô", "o")
+                .Replace("ú", "u").Replace("ù", "u").Replace("ü", "u").Replace("û", "u")
+                .Replace("ñ", "n").Replace("ç", "c")
+                .Replace("Á", "A").Replace("À", "A").Replace("Ä", "A").Replace("Â", "A")
+                .Replace("É", "E").Replace("È", "E").Replace("Ë", "E").Replace("Ê", "E")
+                .Replace("Í", "I").Replace("Ì", "I").Replace("Ï", "I").Replace("Î", "I")
+                .Replace("Ó", "O").Replace("Ò", "O").Replace("Ö", "O").Replace("Ô", "O")
+                .Replace("Ú", "U").Replace("Ù", "U").Replace("Ü", "U").Replace("Û", "U")
+                .Replace("Ñ", "N").Replace("Ç", "C");
+
+            return limpio;
         }
     }
 }

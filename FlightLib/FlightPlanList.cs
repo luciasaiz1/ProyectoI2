@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Data;
+using System.Data.SQLite;
 using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
@@ -213,12 +215,22 @@ namespace FlightLib
                                     double velocidad = Convert.ToDouble(trozos[5]);
                                     string company = trozos[6];
 
-                                    if (velocidad <= 0 || velocidad > 1000)
+                                    if (string.IsNullOrWhiteSpace(company))
+                                    {
+                                        erroresLectura = erroresLectura + "Linea " + numLinea + ": falta el nombre de la compañia.\n";
+                                    }
+                                    else if (velocidad <= 0 || velocidad > 1000)
+                                    {
                                         erroresLectura = erroresLectura + "Linea " + numLinea + ": la velocidad debe estar entre 0 y 1000.\n";
+                                    }
                                     else if (cpx == fpx && cpy == fpy)
+                                    {
                                         erroresLectura = erroresLectura + "Linea " + numLinea + ": el origen y el destino son el mismo punto.\n";
+                                    }
                                     else
-                                        llistaVuelos.Add(new FlightPlan(trozos[0], cpx, cpy, fpx, fpy, velocidad, trozos[6]));
+                                    {
+                                        llistaVuelos.Add(new FlightPlan(id, cpx, cpy, fpx, fpy, velocidad, company));
+                                    }
                                 }
                                 catch (FormatException)
                                 {
@@ -258,6 +270,101 @@ namespace FlightLib
                 W.WriteLine(linia);
             }
             W.Close();
+        }
+
+        public void ObtenerContactoCompañia(string nombreCompañia, out string telefono, out string correo)
+        {
+            telefono = "No disponible";
+            correo = "No disponible";
+
+            if (nombreCompañia != "")
+            {
+                string dataSource = "Data Source=..\\..\\companias_info.db";
+                SQLiteConnection cnx = new SQLiteConnection(dataSource);
+                cnx.Open();
+
+                DataTable dt = new DataTable();
+                string sql = "SELECT * FROM compañias WHERE nombre = '" + nombreCompañia + "'";
+                SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+                adp.Fill(dt);
+
+                int i = 0;
+                while (i < dt.Rows.Count)
+                {
+                    string telBD = dt.Rows[i]["telefono"].ToString();
+                    string mailBD = dt.Rows[i]["correo"].ToString();
+
+                    if (telBD != "")
+                    {
+                        telefono = telBD;
+                    }
+                    if (mailBD != "")
+                    {
+                        correo = mailBD;
+                    }
+                    i = i + 1;
+                }
+
+                cnx.Close();
+            }
+
+        }
+        public string GetTelefonoCompañia(string nombreCompañia)
+        {
+            string telefono = "No disponible";
+
+            if (nombreCompañia != "" && nombreCompañia != null)
+            {
+                string dataSource = "Data Source=..\\..\\companias_info.db";
+                SQLiteConnection cnx = new SQLiteConnection(dataSource);
+                cnx.Open();
+
+                DataTable dt = new DataTable();
+                string sql = "SELECT * FROM compañias WHERE nombre = '" + nombreCompañia + "'";
+                SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+                adp.Fill(dt);
+
+                if (dt.Rows.Count > 0)
+                {
+                    if (dt.Rows[0]["telefono"].ToString() != "")
+                    {
+                        telefono = dt.Rows[0]["telefono"].ToString();
+                    }
+                }
+
+                cnx.Close();
+            }
+
+            return telefono;
+        }
+
+        public string GetCorreoCompañia(string nombreCompañia)
+        {
+            string correo = "No disponible";
+
+            if (nombreCompañia != "" && nombreCompañia != null)
+            {
+                string dataSource = "Data Source=..\\..\\companias_info.db";
+                SQLiteConnection cnx = new SQLiteConnection(dataSource);
+                cnx.Open();
+
+                DataTable dt = new DataTable();
+                string sql = "SELECT * FROM compañias WHERE nombre = '" + nombreCompañia + "'";
+                SQLiteDataAdapter adp = new SQLiteDataAdapter(sql, cnx);
+                adp.Fill(dt);
+
+                if (dt.Rows.Count > 0)
+                {
+                    if (dt.Rows[0]["correo"].ToString() != "")
+                    {
+                        correo = dt.Rows[0]["correo"].ToString();
+                    }
+                }
+
+                cnx.Close();
+            }
+
+            return correo;
         }
     }
 }

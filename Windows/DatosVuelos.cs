@@ -29,7 +29,7 @@ namespace Windows
 
             dataGridView_vuelos.ReadOnly = true; 
             dataGridView_vuelos.AllowUserToAddRows = false; 
-            dataGridView_vuelos.ColumnCount = 6;
+            dataGridView_vuelos.ColumnCount = 8;
             dataGridView_vuelos.RowCount = llistaVuelos.GetCount();
             dataGridView_vuelos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
 
@@ -40,6 +40,8 @@ namespace Windows
             dataGridView_vuelos.Columns[3].HeaderText = "Origen";
             dataGridView_vuelos.Columns[4].HeaderText = "Destino";
             dataGridView_vuelos.Columns[5].HeaderText = "Posición actual";
+            dataGridView_vuelos.Columns[6].HeaderText = "Teléfono";
+            dataGridView_vuelos.Columns[7].HeaderText = "Correo";
 
             for (int i = 0; i < llistaVuelos.GetCount(); i++)
             {
@@ -88,6 +90,8 @@ namespace Windows
             dataGridView_vuelos.Rows[fila].Cells[3].Value = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             dataGridView_vuelos.Rows[fila].Cells[4].Value = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
             dataGridView_vuelos.Rows[fila].Cells[5].Value = actual.GetX().ToString("F2") + " , " + actual.GetY().ToString("F2");
+            dataGridView_vuelos.Rows[fila].Cells[6].Value = llistaVuelos.GetTelefonoCompañia(plan.GetCompany());
+            dataGridView_vuelos.Rows[fila].Cells[7].Value = llistaVuelos.GetCorreoCompañia(plan.GetCompany());
         }
     }
 

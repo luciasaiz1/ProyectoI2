@@ -113,14 +113,24 @@ namespace Windows
 
                 if (cargadoCorrectamente && listaVuelos.GetCount() > 0)
                 {
-                    for (int i = 0; i < listaVuelos.GetCount(); i++)
+                    int i = 0;
+                    while (i < listaVuelos.GetCount())
                     {
                         FlightPlan vuelo = listaVuelos.GetFlightPlan(i);
 
                         if (!RegistrarCompañiaSiNoExiste(vuelo.GetCompany()))
+                        {
+                            MessageBox.Show("No se ha podido registrar la compañía del vuelo " + vuelo.GetId() + " en la base de datos.", "Error BD", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             return;
+                        }
+                        i = i + 1;
                     }
-                    MessageBox.Show("Se han cargado " + listaVuelos.GetCount() +" vuelos correctamente desde el fichero!","Éxito",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                    MessageBox.Show("Se han cargado " + listaVuelos.GetCount() + " vuelos correctamente desde el fichero!", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                }
+                else
+                {
+                    MessageBox.Show("No se han podido cargar los vuelos del fichero. Revisa el formato del .txt.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -168,6 +178,12 @@ namespace Windows
         private void Principal_Resize(object sender, EventArgs e)
         {
             this.Invalidate();
+        }
+
+        private void gestionarCompañíasBDToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GestiónCompañíasForm form = new GestiónCompañíasForm();
+            form.ShowDialog();
         }
     }
 }
