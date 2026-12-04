@@ -47,7 +47,7 @@ namespace Windows
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
 
 
-            Label_Info.Text = "Distancia de Seguridad: " + this.distanciaSeguridad + " | Tiempo ciclo: " + this.tiempoCiclo;
+            Label_Info.Text = "Distancia de seguridad: " + this.distanciaSeguridad + " NM | Tiempo de ciclo: " + this.tiempoCiclo + " min";
 
             InicializarZonasRestringidas();
             AplicarVectoringZonas();
@@ -59,10 +59,10 @@ namespace Windows
                 r = r + 1;
             }
 
-            RevisarConflictoInicial();
             CalcularLimitesMundo();
             CalcularEscala();
             MostrarAvionesIniciales();
+            RevisarConflictoInicial();
         }
 
         // MÉTODOS
@@ -117,9 +117,21 @@ namespace Windows
                 FlightPlan plan = llistaVuelos.GetFlightPlan(i);
                 maxX = Math.Max(maxX, Math.Max(plan.GetInitialPosition().GetX(), plan.GetFinalPosition().GetX()));
                 maxY = Math.Max(maxY, Math.Max(plan.GetInitialPosition().GetY(), plan.GetFinalPosition().GetY()));
+                maxX = Math.Max(maxX, plan.GetCurrentPosition().GetX());
+                maxY = Math.Max(maxY, plan.GetCurrentPosition().GetY());
+                if (plan.TieneWaypoint())
+                {
+                    maxX = Math.Max(maxX, plan.GetFinalPosition().GetX());
+                    maxY = Math.Max(maxY, plan.GetFinalPosition().GetY());
+                }
             }
-            maxX = maxX + 30; // Margen para que los aviones del borde no queden cortados
-            maxY = maxY + 30;
+            double margenVisual = Math.Max(5, Math.Max(maxX, maxY) * 0.05);
+            double radioSeguridad = distanciaSeguridad / 2.0;
+            double margenX = Math.Max(margenVisual, radioSeguridad);
+            double margenY = Math.Max(margenVisual, radioSeguridad);
+
+            maxX += margenX;
+            maxY += margenY;
         }
         // Calcula la escala de la simulación según el tamaño del espacio aéreo
         private void CalcularEscala()
@@ -132,6 +144,16 @@ namespace Windows
         private float pixelPantalla(double coordenada)
         {
             return (float)(coordenada * escala); // Devuelve la posición en pixeles funcionando como parámetro
+        }
+        // Convierte el tamaño visual del avión a las unidades físicas del escenario.
+        private double TamañoAvionEnNM()
+        {
+            return TAM_AVION / escala;
+        }
+        // La distancia configurada es el espacio libre entre los bordes de dos aviones.
+        private double DistanciaSeguridadFisica()
+        {
+            return distanciaSeguridad + TamañoAvionEnNM();
         }
         // Recalcula la escala si cambiamos el tamaño de la ventana
         private void Simulador_Resize(object sender, EventArgs e)
@@ -204,7 +226,7 @@ namespace Windows
             while (i < llistaVuelos.GetCount())
             {
                 FlightPlan otro = llistaVuelos.GetFlightPlan(i);
-                if (avionActual != otro && avionActual.Conflicto(otro, this.distanciaSeguridad))
+                if (avionActual != otro && avionActual.Conflicto(otro, DistanciaSeguridadFisica()))
                 {
                     problems = true;
                 }
@@ -255,7 +277,7 @@ namespace Windows
                 Trajectories(plan, e.Graphics);
 
                 Position p = plan.GetCurrentPosition();
-                SecurityDistance(e.Graphics, pixelPantalla((float)p.GetX()), pixelPantalla((float)p.GetY()), pixelPantalla((float)(distanciaSeguridad) / 2), plan); //distanciaSeguridad/2 porque el radio es la mitad de la distancia de seguridad 
+                SecurityDistance(e.Graphics, pixelPantalla(p.GetX()), pixelPantalla(p.GetY()), pixelPantalla(DistanciaSeguridadFisica() / 2), plan);
 
                 if (mostrarIds)
                 {
@@ -380,7 +402,7 @@ namespace Windows
                         minDistanciaGlobal = dist;
 
                     // Usamos Conflicto() en lugar de la matriz con tiempoCiclo
-                    if (p1.Conflicto(p2, distanciaSeguridad))
+                    if (p1.Conflicto(p2, DistanciaSeguridadFisica()))
                     {
                         hayConflictoGeneral = true;
                     }
@@ -389,14 +411,14 @@ namespace Windows
 
             if (hayConflictoGeneral)
             {
-                Label_Conflicto.Text = "¡CONFLICTO! Distancia mínima: " + minDistanciaGlobal.ToString("F2");
+                Label_Conflicto.Text = "¡CONFLICTO! Distancia mínima: " + minDistanciaGlobal.ToString("F2") + " NM";
                 Label_Conflicto.ForeColor = Color.Red;
             }
             else
             {
                 if (llistaVuelos.GetCount() > 1)
                 {
-                    Label_Conflicto.Text = "Sin conflicto. Distancia mínima: " + minDistanciaGlobal.ToString("F2");
+                    Label_Conflicto.Text = "Sin conflicto. Distancia mínima: " + minDistanciaGlobal.ToString("F2") + " NM";
 
                 }
                 else
@@ -434,7 +456,7 @@ namespace Windows
             }
             conflictoRevisado = true;
 
-            bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(distanciaSeguridad, double.PositiveInfinity);
+            bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
             string vuelosEnConflicto = ObtenerTextoConflictos(matriz);
 
             if (vuelosEnConflicto == "")
@@ -455,7 +477,7 @@ namespace Windows
                     k = k + 1;
                 }
 
-                llistaVuelos.ResolverConflictos(distanciaSeguridad, tiempoCiclo);
+                llistaVuelos.ResolverConflictos(DistanciaSeguridadFisica(), tiempoCiclo);
 
                 // Guardamos los cambios de velocidad en el registro
                 int j = 0;
@@ -471,7 +493,7 @@ namespace Windows
                     j = j + 1;
                 }
 
-                bool[,] matrizDespues = llistaVuelos.ObtenerMatrizConflictos(distanciaSeguridad, double.PositiveInfinity);
+                bool[,] matrizDespues = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
                 string conflictosRestantes = ObtenerTextoConflictos(matrizDespues);
 
                 if (conflictosRestantes == "")
@@ -508,13 +530,13 @@ namespace Windows
                 }
             }
 
-            if (llistaVuelos.GetCount() > 1 && dminGlobal < distanciaSeguridad)
+            if (llistaVuelos.GetCount() > 1 && dminGlobal < DistanciaSeguridadFisica())
             {
-                MessageBox.Show("Con las nuevas velocidades TODAVÍA habrá conflicto. Distancia mínima prevista: " + dminGlobal.ToString("F2") + " (seguridad: " + distanciaSeguridad + ")", "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Con las nuevas velocidades TODAVÍA habrá conflicto. Distancia mínima prevista: " + dminGlobal.ToString("F2") + " NM (seguridad efectiva: " + DistanciaSeguridadFisica().ToString("F2") + " NM)", "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             else
             {
-                MessageBox.Show("Con las nuevas velocidades ya no habrá conflicto. Distancia Mínima prevista: " + dminGlobal.ToString("F2") + " (seguridad: " + distanciaSeguridad + ")", "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Con las nuevas velocidades ya no habrá conflicto. Distancia mínima prevista: " + dminGlobal.ToString("F2") + " NM (seguridad efectiva: " + DistanciaSeguridadFisica().ToString("F2") + " NM)", "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 

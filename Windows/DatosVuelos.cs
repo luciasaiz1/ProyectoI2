@@ -36,10 +36,10 @@ namespace Windows
             // Títulos de las columnas
             dataGridView_vuelos.Columns[0].HeaderText = "Identificador";
             dataGridView_vuelos.Columns[1].HeaderText = "Compañía";
-            dataGridView_vuelos.Columns[2].HeaderText = "Velocidad";
-            dataGridView_vuelos.Columns[3].HeaderText = "Origen";
-            dataGridView_vuelos.Columns[4].HeaderText = "Destino";
-            dataGridView_vuelos.Columns[5].HeaderText = "Posición actual";
+            dataGridView_vuelos.Columns[2].HeaderText = "Velocidad (kt)";
+            dataGridView_vuelos.Columns[3].HeaderText = "Origen (NM)";
+            dataGridView_vuelos.Columns[4].HeaderText = "Destino (NM)";
+            dataGridView_vuelos.Columns[5].HeaderText = "Posición actual (NM)";
             dataGridView_vuelos.Columns[6].HeaderText = "Teléfono";
             dataGridView_vuelos.Columns[7].HeaderText = "Correo";
 

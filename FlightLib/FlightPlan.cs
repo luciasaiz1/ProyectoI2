@@ -106,7 +106,8 @@ namespace FlightLib
             return GetFinalPosition();
         }
 
-        // Mueve el vuelo a la posición correspondiente a viajar durante el tiempo que se recibe como parámetro
+        // Mueve el vuelo durante el tiempo indicado en minutos simulados.
+        // Las posiciones están en millas náuticas (NM) y la velocidad en nudos (kt = NM/h).
         public void Move(double tiempo)
         {
 
@@ -125,7 +126,7 @@ namespace FlightLib
                 return;
             }
 
-            double distancia = tiempo * this.velocidad / 60.0;
+            double distancia = tiempo * this.velocidad / 60.0; // NM = min * kt / 60
             double coseno = dx / hipotenusa;
             double seno = dy / hipotenusa;
 
@@ -158,7 +159,7 @@ namespace FlightLib
             this.velocidad = this.initialvelocidad;
             this.tieneWaypoint = false;
         }
-        // Distacia entre dos vuelos (actual y otro)
+        // Distancia horizontal entre dos vuelos, expresada en millas náuticas (NM).
         public double Distance(FlightPlan plan)
         {
             double distance = this.currentPosition.Distancia(plan.GetCurrentPosition());
@@ -245,7 +246,7 @@ namespace FlightLib
             double velocidadPorUnidadTiempo = this.velocidad / 60;
             return distanciaRestante / velocidadPorUnidadTiempo;
         }
-        // Velocidad en X en unidades/minuto 
+        // Velocidad en X en millas náuticas por minuto (NM/min).
         private double VelocidadX()
         {
             if (this.TiempoHastaDestino() == 0)
@@ -258,7 +259,7 @@ namespace FlightLib
             return (this.velocidad / 60) * coseno;
         }
 
-        // Velocidad en Y en unidades/minuto 
+        // Velocidad en Y en millas náuticas por minuto (NM/min).
         private double VelocidadY()
         {
             if (this.TiempoHastaDestino() == 0)

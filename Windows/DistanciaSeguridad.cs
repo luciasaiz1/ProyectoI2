@@ -21,6 +21,10 @@ namespace Windows
         public DistanciaSeguridad(double distancia, double ciclo)
         {
             InitializeComponent();
+            label1.Text = "Distancia de seguridad (NM)";
+            label2.Text = "Tiempo de ciclo (min)";
+            label5.Text = "(3 ≤ valor ≤ 50)";
+            label6.Text = "(1 ≤ valor ≤ 50)";
             this.textBox_distancia.Text = distancia.ToString(CultureInfo.InvariantCulture);
             this.textBox_tiempoCiclo.Text = ciclo.ToString(CultureInfo.InvariantCulture);
         }
@@ -50,7 +54,7 @@ namespace Windows
                 double distancia = LeerNumero(textBox_distancia.Text);
                 double ciclo = LeerNumero(textBox_tiempoCiclo.Text);
 
-                if ((distancia>=25 && distancia<=100) && (ciclo>=1 && ciclo<=50))
+                if ((distancia >= 3 && distancia <= 50) && (ciclo >= 1 && ciclo <= 50))
                 {
                     this.distanciaSeguridad = distancia;
                     this.tiempoCiclo = ciclo;
@@ -59,7 +63,7 @@ namespace Windows
                 }
                 else
                 {
-                    MessageBox.Show("La distancia de seguridad ha de ser un número entre 25 y 100, y el tiempo de ciclo ha de ser un número entre 1 y 50.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("La distancia de seguridad ha de ser un número entre 3 y 50 NM, y el tiempo de ciclo ha de ser un número entre 1 y 50 minutos.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (FormatException)

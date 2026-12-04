@@ -19,7 +19,7 @@ namespace Windows
         {
             InitializeComponent();
             this.Text = "Distancia del vuelo " + vuelo.GetId();
-            label_distancia.Text = "Distancias al vuelo " + vuelo.GetId();
+            label_distancia.Text = "Distancias al vuelo " + vuelo.GetId() + " (NM)";
 
             dataGridView_vuelos.ReadOnly = true; 
             dataGridView_vuelos.AllowUserToAddRows = false; 
@@ -29,7 +29,7 @@ namespace Windows
 
             dataGridView_vuelos.Columns[0].HeaderText = "Identificador";
             dataGridView_vuelos.Columns[1].HeaderText = "Compañía";
-            dataGridView_vuelos.Columns[2].HeaderText = "Distancia";
+            dataGridView_vuelos.Columns[2].HeaderText = "Distancia (NM)";
 
             for (int i = 0; i < lista.GetCount(); i++)
             {

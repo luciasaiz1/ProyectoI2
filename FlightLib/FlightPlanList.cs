@@ -225,7 +225,7 @@ namespace FlightLib
                                     double cpy = Convert.ToDouble(trozos[2]);
                                     double fpx = Convert.ToDouble(trozos[3]);
                                     double fpy = Convert.ToDouble(trozos[4]);
-                                    double velocidad = Convert.ToDouble(trozos[5]);
+                                    double velocidad = Convert.ToDouble(trozos[5]); // kt (NM/h)
                                     string company = trozos[6];
 
                                     if (string.IsNullOrWhiteSpace(company))
@@ -278,7 +278,7 @@ namespace FlightLib
             StreamWriter W = new StreamWriter(nombreFichero);
             foreach (FlightPlan vol in llistaVuelos)
             {
-                // Formato de las lineas: ID PosXIni PosYIni PosXFin PosYFin Velocidad Compañia
+                // Formato: ID PosXIni(NM) PosYIni(NM) PosXFin(NM) PosYFin(NM) Velocidad(kt) Compañia
                 string linia = vol.GetId() + " " + vol.GetInitialPosition().GetX() + " " + vol.GetInitialPosition().GetY() + " " + vol.GetFinalPosition().GetX() + " " + vol.GetFinalPosition().GetY() + " " + vol.GetVelocidad() + " " + vol.GetCompany();
                 W.WriteLine(linia);
             }

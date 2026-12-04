@@ -23,6 +23,11 @@ namespace Windows
         public FlightPlanAdder()
         {
             InitializeComponent();
+            label_currentPositionX.Text = "Posición inicial X (NM)";
+            label_currentPositionY.Text = "Posición inicial Y (NM)";
+            label_finalPositionX.Text = "Posición final X (NM)";
+            label1.Text = "Posición final Y (NM)";
+            label_velocidad.Text = "Velocidad (kt)";
         }
         // MÉTODOS
         // Comunicación entre forms
@@ -84,7 +89,7 @@ namespace Windows
             {
                 if (Convert.ToInt64(textBox_velocidad.Text) < 0)
                 {
-                    MessageBox.Show("La velocidad debe ser un valor positivo", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("La velocidad debe ser un valor positivo en kt.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (Convert.ToInt64(textBox_velocidad.Text) > 1000)
