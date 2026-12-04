@@ -37,6 +37,9 @@ namespace Windows
                 dataGridView_compañías.Columns[i].MinimumWidth = 100;
                 i = i + 1;
             }
+
+            MostrarLogosEnGrid(dataGridView_compañías);
+
             gestion.Cerrar();
         }
 
@@ -115,6 +118,110 @@ namespace Windows
             {
                 MessageBox.Show("No se ha encontrado la compañía para eliminar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        private void MostrarLogosEnGrid(DataGridView grid)
+        {
+            if (grid == null || grid.Columns.Count == 0)
+            {
+                return;
+            }
+
+            int colTextoIndex = -1;
+            int colImagenIndex = -1;
+            int c = 0;
+            while (c < grid.Columns.Count)
+            {
+                if (grid.Columns[c].Name == "logo_imagen")
+                {
+                    colImagenIndex = c;
+                }
+                else if (grid.Columns[c].Name == "logo" || grid.Columns[c].HeaderText == "logo")
+                {
+                    if (colTextoIndex == -1)
+                    {
+                        colTextoIndex = c;
+                    }
+                }
+                c = c + 1;
+            }
+
+            if (colTextoIndex == -1)
+            {
+                return;
+            }
+
+            grid.Columns[colTextoIndex].Visible = false;
+
+            if (colImagenIndex == -1)
+            {
+                DataGridViewImageColumn imgCol = new DataGridViewImageColumn();
+                imgCol.Name = "logo_imagen";
+                imgCol.HeaderText = "logo";
+                imgCol.ImageLayout = DataGridViewImageCellLayout.Zoom;
+                imgCol.Width = 80;
+                grid.Columns.Insert(colTextoIndex, imgCol);
+                colImagenIndex = colTextoIndex;
+            }
+            else
+            {
+                DataGridViewImageColumn existente = (DataGridViewImageColumn)grid.Columns[colImagenIndex];
+                existente.ImageLayout = DataGridViewImageCellLayout.Zoom;
+                existente.Width = 80;
+            }
+
+            grid.RowTemplate.Height = 40;
+
+            int r = 0;
+            while (r < grid.Rows.Count)
+            {
+                DataGridViewRow fila = grid.Rows[r];
+                if (!fila.IsNewRow)
+                {
+                    object valorRuta = fila.Cells[colTextoIndex].Value;
+                    string rutaTexto = "";
+                    if (valorRuta != null)
+                    {
+                        rutaTexto = valorRuta.ToString().Trim();
+                    }
+
+                    Image logoImg = CargarImagenSegura(rutaTexto);
+                    if (logoImg != null)
+                    {
+                        fila.Cells[colImagenIndex].Value = logoImg;
+                    }
+                    else
+                    {
+                        fila.Cells[colImagenIndex].Value = new Bitmap(1, 1);
+                    }
+                }
+                r = r + 1;
+            }
+        }
+
+        private Image CargarImagenSegura(string ruta)
+        {
+            if (string.IsNullOrEmpty(ruta))
+            {
+                return null;
+            }
+
+            string rutaNormalizada = ruta.Replace('/', '\\');
+            string nombreArchivo = System.IO.Path.GetFileName(rutaNormalizada);
+
+            if (!string.IsNullOrEmpty(nombreArchivo))
+            {
+                string rutaEnDebug = System.IO.Path.Combine(Application.StartupPath, "logos", nombreArchivo);
+                if (System.IO.File.Exists(rutaEnDebug))
+                {
+                    using (Image temp = Image.FromFile(rutaEnDebug))
+                    {
+                        return new Bitmap(temp);
+                    }
+                }
+            }
+
+            return null;
         }
     }
 }

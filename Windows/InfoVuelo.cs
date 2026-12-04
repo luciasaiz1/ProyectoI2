@@ -31,8 +31,19 @@ namespace Windows
             numericUpDown_velocidad.DecimalPlaces = 2;
             numericUpDown_velocidad.Minimum = 0.01m;
             numericUpDown_velocidad.Maximum = 1000;
-            numericUpDown_velocidad.Value = (decimal)plan.GetVelocidad();
-            this.AcceptButton = button1_aplicar;
+
+            decimal velDecimal = (decimal)plan.GetVelocidad();
+
+            if (velDecimal < numericUpDown_velocidad.Minimum)
+            {
+                velDecimal = numericUpDown_velocidad.Minimum;
+            }
+            else if (velDecimal > numericUpDown_velocidad.Maximum)
+            {
+                velDecimal = numericUpDown_velocidad.Maximum;
+            }
+
+            numericUpDown_velocidad.Value = velDecimal; this.AcceptButton = button1_aplicar;
 
             label_origen.Text = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             label_destino.Text = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
