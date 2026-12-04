@@ -493,7 +493,16 @@ namespace Windows
             {
                 for (int j = i + 1; j < llistaVuelos.GetCount(); j++)
                 {
-                    double dmin = llistaVuelos.GetFlightPlan(i).DistanciaMinima(llistaVuelos.GetFlightPlan(j), double.PositiveInfinity);
+                    FlightPlan vueloA = llistaVuelos.GetFlightPlan(i);
+
+                    FlightPlan vueloB = llistaVuelos.GetFlightPlan(j);
+
+                    double distanciaA = vueloA.DistanciaMinimaTotal(vueloB);
+
+                    double distanciaB = vueloB.DistanciaMinimaTotal(vueloA);
+
+                    double dmin = Math.Min(distanciaA, distanciaB);
+
                     if (dmin < dminGlobal)
                         dminGlobal = dmin;
                 }
@@ -515,6 +524,8 @@ namespace Windows
         {
             RevisarConflictoInicial();
 
+            ResolverConflictoVelocidad();
+
             stackVuelos.Push(llistaVuelos.Clone());
             llistaVuelos.Move(tiempoCiclo);
 
@@ -527,7 +538,6 @@ namespace Windows
                 m = m + 1;
             }
             AplicarVectoringZonas();
-            ResolverConflictoVelocidad();
             RevisarIncursionesZonas();
 
             for (int i = 0; i < llistaVuelos.GetCount(); i++)

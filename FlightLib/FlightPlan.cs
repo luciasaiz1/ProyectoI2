@@ -180,18 +180,45 @@ namespace FlightLib
         // Devuelve una copia del vuelo (para poder modificarlo sin afectar al original)
         public FlightPlan Clone()
         {
+            Position destinoParaCopia;
+
+            if (this.tieneWaypoint && this.destinoFinalOriginal != null)
+            {
+                destinoParaCopia = new Position(
+                    this.destinoFinalOriginal.GetX(),
+                    this.destinoFinalOriginal.GetY());
+            }
+            else
+            {
+                destinoParaCopia = new Position(
+                    this.finalPosition.GetX(),
+                    this.finalPosition.GetY());
+            }
+
             FlightPlan copia = new FlightPlan(
                 this.id,
                 this.initialPosition.GetX(),
                 this.initialPosition.GetY(),
-                this.finalPosition.GetX(),
-                this.finalPosition.GetY(),
+                destinoParaCopia.GetX(),
+                destinoParaCopia.GetY(),
                 this.velocidad,
                 this.company);
 
             copia.SetCurrentPosition(new Position(
                 this.currentPosition.GetX(),
                 this.currentPosition.GetY()));
+
+            if (this.tieneWaypoint)
+            {
+                copia.AsignarVectoring(new Position(
+                    this.finalPosition.GetX(),
+                    this.finalPosition.GetY()));
+            }
+
+            foreach (Position posicion in this.rutaRecorrida)
+            {
+                copia.rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY()));
+            }
 
             return copia;
         }
@@ -357,42 +384,125 @@ namespace FlightLib
         //Calcula la distancia mínima entre dos vuelos teniendo en cuenta un posible waypoint (punto intermedio) como destino temporal para desviar la aeronave alrededor de una zona restringida. Si no hay waypoint, se comporta como DistanciaMinima.
         public double DistanciaMinimaTotal(FlightPlan b)
         {
-            double minActual = this.DistanciaMinima(b, double.PositiveInfinity);
+            // Cada vuelo se divide en sus tramos reales: posición actual -> waypoint -> destino.
+            // Así se pueden comparar correctamente dos vuelos que tienen waypoint.
+            Position[] inicioA = new Position[3];
+            Position[] finA = new Position[3];
+            double[] comienzoA = new double[3];
+            double[] duracionA = new double[3];
+            int tramosA = 1;
 
-            if (!this.tieneWaypoint || this.destinoFinalOriginal == null)
+            inicioA[0] = this.currentPosition;
+            finA[0] = this.finalPosition;
+            if (this.tieneWaypoint && this.destinoFinalOriginal != null)
             {
-                return minActual;
+                tramosA = 2;
+                inicioA[1] = this.finalPosition;
+                finA[1] = this.destinoFinalOriginal;
             }
 
-            // Simulamos el vuelo desde la posición actual hasta el waypoint
-            FlightPlan tramoPostWp = new FlightPlan(this.id, this.finalPosition.GetX(),this.finalPosition.GetY(),this.destinoFinalOriginal.GetX(),this.destinoFinalOriginal.GetY(), this.velocidad,this.company);
+            Position[] inicioB = new Position[3];
+            Position[] finB = new Position[3];
+            double[] comienzoB = new double[3];
+            double[] duracionB = new double[3];
+            int tramosB = 1;
 
-            // Calculamos la distancia mínima entre este tramo y el otro vuelo
-            double distHastaWp = this.currentPosition.Distancia(this.finalPosition);
-            double velPorMin = this.velocidad / 60.0;
-            double tiempoHastaWp = 0.0;
-            if (velPorMin > 0.0001)
+            inicioB[0] = b.currentPosition;
+            finB[0] = b.finalPosition;
+            if (b.tieneWaypoint && b.destinoFinalOriginal != null)
             {
-                tiempoHastaWp = distHastaWp / velPorMin;
+                tramosB = 2;
+                inicioB[1] = b.finalPosition;
+                finB[1] = b.destinoFinalOriginal;
             }
 
-            // Movemos el otro vuelo hasta el momento en que este llega al waypoint
-            FlightPlan bEnEseMomento = b.Clone();
-            if (tiempoHastaWp > 0.0)
+            double velocidadA = this.velocidad / 60.0;
+            double velocidadB = b.velocidad / 60.0;
+            double tiempoA = 0.0;
+            double tiempoB = 0.0;
+
+            int i = 0;
+            while (i < tramosA)
             {
-                bEnEseMomento.Move(tiempoHastaWp);
+                comienzoA[i] = tiempoA;
+                double distancia = inicioA[i].Distancia(finA[i]);
+                duracionA[i] = velocidadA > 0.0001 ? distancia / velocidadA : 0.0;
+                tiempoA = tiempoA + duracionA[i];
+                i = i + 1;
             }
 
-            double minPostWp = tramoPostWp.DistanciaMinima(bEnEseMomento, double.PositiveInfinity);
+            i = 0;
+            while (i < tramosB)
+            {
+                comienzoB[i] = tiempoB;
+                double distancia = inicioB[i].Distancia(finB[i]);
+                duracionB[i] = velocidadB > 0.0001 ? distancia / velocidadB : 0.0;
+                tiempoB = tiempoB + duracionB[i];
+                i = i + 1;
+            }
 
-            if (minPostWp < minActual)
+            // Después de llegar, cada vuelo permanece fijo en su destino.
+            // Esto también cubre el caso en que llega durante la trayectoria calculada.
+            double tiempoFinal = Math.Max(tiempoA, tiempoB);
+
+            inicioA[tramosA] = finA[tramosA - 1];
+            finA[tramosA] = finA[tramosA - 1];
+            comienzoA[tramosA] = tiempoA;
+            duracionA[tramosA] = tiempoFinal - tiempoA;
+            tramosA = tramosA + 1;
+
+            inicioB[tramosB] = finB[tramosB - 1];
+            finB[tramosB] = finB[tramosB - 1];
+            comienzoB[tramosB] = tiempoB;
+            duracionB[tramosB] = tiempoFinal - tiempoB;
+            tramosB = tramosB + 1;
+
+            double minimo = double.PositiveInfinity;
+            i = 0;
+            while (i < tramosA)
             {
-                return minPostWp;
+                int j = 0;
+                while (j < tramosB)
+                {
+                    double inicioIntervalo = Math.Max(comienzoA[i], comienzoB[j]);
+                    double finIntervalo = Math.Min(comienzoA[i] + duracionA[i], comienzoB[j] + duracionB[j]);
+
+                    if (finIntervalo >= inicioIntervalo)
+                    {
+                        double duracion = finIntervalo - inicioIntervalo;
+                        double vax = 0.0;
+                        double vay = 0.0;
+                        double vbx = 0.0;
+                        double vby = 0.0;
+
+                        if (duracionA[i] > 0.0001)
+                        {
+                            vax = (finA[i].GetX() - inicioA[i].GetX()) / duracionA[i];
+                            vay = (finA[i].GetY() - inicioA[i].GetY()) / duracionA[i];
+                        }
+                        if (duracionB[j] > 0.0001)
+                        {
+                            vbx = (finB[j].GetX() - inicioB[j].GetX()) / duracionB[j];
+                            vby = (finB[j].GetY() - inicioB[j].GetY()) / duracionB[j];
+                        }
+
+                        double ax = inicioA[i].GetX() + vax * (inicioIntervalo - comienzoA[i]);
+                        double ay = inicioA[i].GetY() + vay * (inicioIntervalo - comienzoA[i]);
+                        double bx = inicioB[j].GetX() + vbx * (inicioIntervalo - comienzoB[j]);
+                        double by = inicioB[j].GetY() + vby * (inicioIntervalo - comienzoB[j]);
+
+                        double distancia = DistanciaMinimaEnIntervalo(bx - ax, by - ay, vbx - vax, vby - vay, duracion);
+                        if (distancia < minimo)
+                        {
+                            minimo = distancia;
+                        }
+                    }
+                    j = j + 1;
+                }
+                i = i + 1;
             }
-            else
-            {
-                return minActual;
-            }
+
+            return minimo;
         }
 
         //Comprueba si habrá conflicto entre dos vuelos teniendo en cuenta un posible waypoint (punto intermedio) como destino temporal para desviar la aeronave alrededor de una zona restringida. Si no hay waypoint, se comporta como AnticiparConflicto.
@@ -504,6 +614,15 @@ namespace FlightLib
         public List<Position> GetRutaRecorrida()
         {
             return rutaRecorrida;
+        }
+
+        public void RestaurarRutaRecorrida(List<Position> ruta)
+        {
+            rutaRecorrida.Clear();
+            foreach (Position posicion in ruta)
+            {
+                rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY()));
+            }
         }
 
     }

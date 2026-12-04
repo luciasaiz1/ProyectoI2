@@ -72,6 +72,7 @@ namespace FlightLib
                 FlightPlan guardado = estado.GetFlightPlan(i);
                 actual.SetCurrentPosition(new Position(guardado.GetCurrentPosition().GetX(),guardado.GetCurrentPosition().GetY()));
                 actual.SetVelocidad(guardado.GetVelocidad());
+                actual.RestaurarRutaRecorrida(guardado.GetRutaRecorrida());
             }
         }
         // Elimina todos los vuelos de la lista
@@ -109,18 +110,30 @@ namespace FlightLib
         public bool[,] ObtenerMatrizConflictos(double distanciaSeguridad, double horizonte)
         {
             int cantidadVuelos = llistaVuelos.Count;
-            bool[,] matriz = new bool[cantidadVuelos, cantidadVuelos];
+            bool[,] matriz =
+                new bool[cantidadVuelos, cantidadVuelos];
 
             for (int i = 0; i < cantidadVuelos; i++)
             {
                 for (int j = i + 1; j < cantidadVuelos; j++)
                 {
-                    bool conflicto = llistaVuelos[i].DistanciaMinima(llistaVuelos[j], horizonte) < distanciaSeguridad;
+                    double distanciaPrimerVuelo =
+                        llistaVuelos[i].DistanciaMinimaTotal(llistaVuelos[j]);
+
+                    double distanciaSegundoVuelo =
+                        llistaVuelos[j].DistanciaMinimaTotal(llistaVuelos[i]);
+
+                    double distanciaMinima =
+                        Math.Min(distanciaPrimerVuelo,distanciaSegundoVuelo);
+
+                    bool conflicto =
+                        distanciaMinima < distanciaSeguridad;
+
                     matriz[i, j] = conflicto;
                     matriz[j, i] = conflicto;
                 }
             }
-            return matriz;
+                return matriz;
         }
         // Resuelve los conflictos entre los vuelos de la lista, devolviendo si se han resuelto todos correctamente
         public bool ResolverConflictos(double distanciaSeguridad, double tiempoCiclo)
@@ -147,7 +160,7 @@ namespace FlightLib
                         FlightPlan segundo = llistaVuelos[j];
                         double velocidadSegundo = segundo.GetVelocidad();
 
-                        segundo.ResolverConflicto(primero, distanciaSeguridad, tiempoCiclo);
+                        segundo.ResolverConflictoConWaypoint(primero,distanciaSeguridad);
                         if (Math.Abs(segundo.GetVelocidad() - velocidadSegundo) > 0.000001)
                         {
                             huboCambios = true;
@@ -155,7 +168,7 @@ namespace FlightLib
                         }
 
                         double velocidadPrimero = primero.GetVelocidad();
-                        primero.ResolverConflicto(segundo, distanciaSeguridad, tiempoCiclo);
+                        primero.ResolverConflictoConWaypoint(segundo, distanciaSeguridad);
                         if (Math.Abs(primero.GetVelocidad() - velocidadPrimero) > 0.000001)
                         {
                             huboCambios = true;
