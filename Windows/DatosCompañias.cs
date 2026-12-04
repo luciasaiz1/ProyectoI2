@@ -26,7 +26,6 @@ namespace Windows
             dataGridView_compañias.MultiSelect = false;
 
             button_añadir.Click += button_añadir_Click;
-            button_borrar_datos.Click += button_borrar_datos_Click;
             dataGridView_compañias.CellContentClick -= dataGridView_compañias_CellClick;
             dataGridView_compañias.CellClick +=dataGridView_compañias_CellClick;
 
@@ -167,43 +166,6 @@ namespace Windows
             }
 
             CargarCompañias();
-        }
-
-        private void button_borrar_datos_Click(object sender, EventArgs e)
-        {
-            DialogResult respuesta = MessageBox.Show("¿Seguro que quieres borrar toda la información de las compañías?","Confirmar borrado",MessageBoxButtons.YesNo,MessageBoxIcon.Warning);
-
-            if (respuesta != DialogResult.Yes)
-                return;
-
-            GestionCompañias gestion = new GestionCompañias();
-
-            if (!gestion.Iniciar())
-            {
-                MessageBox.Show(
-                    "No se ha podido abrir la base de datos de compañías.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-
-                return;
-            }
-
-            try
-            {
-                if (gestion.BorrarTodasLasCompañias())
-                {
-                    MessageBox.Show(
-                        "Se ha borrado toda la información.","Base de datos vacía",MessageBoxButtons.OK,MessageBoxIcon.Information);
-
-                    CargarCompañias();
-                }
-                else
-                {
-                    MessageBox.Show("No se ha podido borrar la información.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-                }
-            }
-            finally
-            {
-                gestion.Cerrar();
-            }
         }
 
         private void DatosCompañias_Paint(
