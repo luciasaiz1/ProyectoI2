@@ -282,6 +282,10 @@ namespace Windows
                     e.Graphics.FillEllipse(relleno, cx - r, cy - r, r * 2, r * 2);
                     e.Graphics.DrawEllipse(borde, cx - r, cy - r, r * 2, r * 2);
                     e.Graphics.DrawString(zona.GetNombre(), this.Font, Brushes.OrangeRed, cx - r, cy - r - 16);
+
+                    string textoFL = "FL" + ((int)zona.GetFlightLevelMinimo()).ToString("D3") + " - FL" + ((int)zona.GetFlightLevelMaximo()).ToString("D3");
+                    SizeF tamTextoFL = e.Graphics.MeasureString(textoFL, this.Font);
+                    e.Graphics.DrawString(textoFL, this.Font, Brushes.OrangeRed, cx - tamTextoFL.Width / 2, cy - tamTextoFL.Height / 2);
                 }
 
                 z = z + 1;
@@ -1086,8 +1090,8 @@ namespace Windows
         private void InicializarZonasRestringidas()
         {
             zonasRestringidas.Clear();
-            zonasRestringidas.Add(new ZonaRestringida("ZONA-R1", 280, 260, 45, 8));
-            zonasRestringidas.Add(new ZonaRestringida("ZONA-R2", 420, 180, 35, 8));
+            zonasRestringidas.Add(new ZonaRestringida("ZONA-R1", 280, 260, 45, 8, 150, 300));
+            zonasRestringidas.Add(new ZonaRestringida("ZONA-R2", 420, 180, 35, 8, 250, 600));
 
         }
 
@@ -1107,13 +1111,25 @@ namespace Windows
                 Position objetivoActual = plan.GetFinalPosition();
                 Position destinoFinal = plan.GetDestinoFinalOriginal();
 
+                // NUEVO: lista solo con las zonas que afectan al FL de este vuelo
+                List<ZonaRestringida> zonasAfectan = new List<ZonaRestringida>();
+                int k = 0;
+                while (k < zonasRestringidas.Count)
+                {
+                    if (zonasRestringidas[k].AfectaFlightLevel(plan.GetFlightLevel()))
+                    {
+                        zonasAfectan.Add(zonasRestringidas[k]);
+                    }
+                    k = k + 1;
+                }
+
                 ZonaRestringida zonaMasCercana = null;
                 double menorDistanciaZona = double.MaxValue;
 
                 int z = 0;
-                while (z < zonasRestringidas.Count)
+                while (z < zonasAfectan.Count)                    
                 {
-                    ZonaRestringida zona = zonasRestringidas[z];
+                    ZonaRestringida zona = zonasAfectan[z];
 
                     double margenZona = MargenZonaFisico();
                     bool cruzaTramoActual = zona.InterceptaSegmento(actual.GetX(), actual.GetY(), objetivoActual.GetX(), objetivoActual.GetY(), margenZona);
@@ -1137,7 +1153,8 @@ namespace Windows
 
                 if (zonaMasCercana != null)
                 {
-                    Position puntoEscape = zonaMasCercana.CalcularPuntoVectoring(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY(), zonasRestringidas, MargenZonaFisico());
+                    // CAMBIADO: se pasa zonasAfectan en vez de zonasRestringidas
+                    Position puntoEscape = zonaMasCercana.CalcularPuntoVectoring(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY(), zonasAfectan, MargenZonaFisico());
                     plan.AsignarVectoring(puntoEscape);
                 }
 
@@ -1162,6 +1179,13 @@ namespace Windows
                 while (z < zonasRestringidas.Count)
                 {
                     ZonaRestringida zona = zonasRestringidas[z];
+
+                    if (!zona.AfectaFlightLevel(plan.GetFlightLevel()))
+                    {
+                        z = z + 1;
+                        continue;
+                    }
+
                     if (zona.ContienePunto(actual.GetX(), actual.GetY(), false))
                     {
                         string clave = plan.GetId() + "_" + zona.GetNombre();

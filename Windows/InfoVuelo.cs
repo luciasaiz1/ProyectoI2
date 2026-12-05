@@ -27,6 +27,7 @@ namespace Windows
             Position actual = plan.GetCurrentPosition();
             label_id.Text = plan.GetId();
             label_compania.Text = plan.GetCompany();
+            double fl = plan.GetFlightLevel();
 
             numericUpDown_velocidad.DecimalPlaces = 2;
             numericUpDown_velocidad.Minimum = 0.01m;
@@ -48,6 +49,7 @@ namespace Windows
             label_origen.Text = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             label_destino.Text = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
             label_actual.Text = actual.GetX().ToString("F2") + " , " + actual.GetY().ToString("F2");
+            label_FL.Text = "FL" + ((int)fl).ToString("D3");
 
             if (plan.HasArrived())
             {

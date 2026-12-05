@@ -164,11 +164,6 @@ namespace FlightLib
             return false;
         }
 
-        public Position CalcularPuntoVectoring(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas)
-        {
-            return CalcularPuntoVectoring(origenX, origenY, destinoX, destinoY, todasLasZonas, 0.0);
-        }
-
         public Position CalcularPuntoVectoring(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas, double margenAdicional)
         {
             // Calcular el vector de dirección del segmento
