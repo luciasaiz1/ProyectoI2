@@ -9,6 +9,8 @@ namespace FlightLib
 {
     public class FlightPlan
     {
+        public double separacion = 1000;
+
         // ATRIBUTOS
         Position initialPosition;
         Position currentPosition;
@@ -23,11 +25,17 @@ namespace FlightLib
 
         // CONSTRUCTOR
         public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad, string company)
+            : this(id, cpx, cpy, fpx, fpy, 200.0, velocidad, company)
+        {
+        }
+
+        public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double flightLevel, double velocidad, string company)
         {
             this.id = id;
-            this.initialPosition = new Position(cpx, cpy);
-            this.currentPosition = new Position(cpx, cpy);
-            this.finalPosition = new Position(fpx, fpy);
+            double z = flightLevel * 100.0;
+            this.initialPosition = new Position(cpx, cpy, z);
+            this.currentPosition = new Position(cpx, cpy, z);
+            this.finalPosition = new Position(fpx, fpy, z);
             this.velocidad = velocidad;
             this.initialvelocidad = velocidad;
             this.company = company;
@@ -85,6 +93,16 @@ namespace FlightLib
             return this.velocidad;
         }
 
+        public double GetFlightLevel()
+        {
+            return this.currentPosition.GetFlightLevel();
+        }
+
+        public double GetZ()
+        {
+            return this.currentPosition.GetZ();
+        }
+
         public void SetCompany(string company)
         {
             this.company = company;
@@ -122,7 +140,7 @@ namespace FlightLib
 
             if (hipotenusa < 0.0001)
             {
-                currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY());
+                currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY(), finalPosition.GetZ());
                 return;
             }
 
@@ -133,7 +151,7 @@ namespace FlightLib
             double x = currentPosition.GetX() + distancia * coseno;
             double y = currentPosition.GetY() + distancia * seno;
 
-            Position nextPosition = new Position(x, y);
+            Position nextPosition = new Position(x, y, currentPosition.GetZ());
             if (currentPosition.Distancia(nextPosition) < hipotenusa)
             {
                 currentPosition = nextPosition;
@@ -151,10 +169,10 @@ namespace FlightLib
         // Reinicia el vuelo a su posición inicial y velocidad inicial
         public void Restart()
         {
-            this.currentPosition = new Position(this.initialPosition.GetX(), this.initialPosition.GetY());
+            this.currentPosition = new Position(this.initialPosition.GetX(), this.initialPosition.GetY(), this.initialPosition.GetZ());
             if (this.destinoFinalOriginal != null)
             {
-                this.finalPosition = new Position(this.destinoFinalOriginal.GetX(), this.destinoFinalOriginal.GetY());
+                this.finalPosition = new Position(this.destinoFinalOriginal.GetX(), this.destinoFinalOriginal.GetY(), this.destinoFinalOriginal.GetZ());
             }
             this.velocidad = this.initialvelocidad;
             this.tieneWaypoint = false;
@@ -187,13 +205,15 @@ namespace FlightLib
             {
                 destinoParaCopia = new Position(
                     this.destinoFinalOriginal.GetX(),
-                    this.destinoFinalOriginal.GetY());
+                    this.destinoFinalOriginal.GetY(),
+                    this.destinoFinalOriginal.GetZ());
             }
             else
             {
                 destinoParaCopia = new Position(
                     this.finalPosition.GetX(),
-                    this.finalPosition.GetY());
+                    this.finalPosition.GetY(),
+                    this.finalPosition.GetZ());
             }
 
             FlightPlan copia = new FlightPlan(
@@ -202,23 +222,26 @@ namespace FlightLib
                 this.initialPosition.GetY(),
                 destinoParaCopia.GetX(),
                 destinoParaCopia.GetY(),
+                this.initialPosition.GetFlightLevel(),
                 this.velocidad,
                 this.company);
 
             copia.SetCurrentPosition(new Position(
                 this.currentPosition.GetX(),
-                this.currentPosition.GetY()));
+                this.currentPosition.GetY(),
+                this.currentPosition.GetZ()));
 
             if (this.tieneWaypoint)
             {
                 copia.AsignarVectoring(new Position(
                     this.finalPosition.GetX(),
-                    this.finalPosition.GetY()));
+                    this.finalPosition.GetY(),
+                    this.finalPosition.GetZ()));
             }
 
             foreach (Position posicion in this.rutaRecorrida)
             {
-                copia.rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY()));
+                copia.rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY(), posicion.GetZ()));
             }
 
             return copia;
@@ -229,7 +252,8 @@ namespace FlightLib
         public bool Conflicto(FlightPlan b, double DistanciaSeguridad)
         {
             bool conflicto = false;
-            if (this.currentPosition.Distancia(b.currentPosition) < DistanciaSeguridad)
+            if (this.currentPosition.DiferenciaVertical(b.currentPosition) < separacion &&
+                this.currentPosition.Distancia(b.currentPosition) < DistanciaSeguridad)
             {
                 conflicto = true;
             }
@@ -385,6 +409,11 @@ namespace FlightLib
         //Calcula la distancia mínima entre dos vuelos teniendo en cuenta un posible waypoint (punto intermedio) como destino temporal para desviar la aeronave alrededor de una zona restringida. Si no hay waypoint, se comporta como DistanciaMinima.
         public double DistanciaMinimaTotal(FlightPlan b)
         {
+            if (this.currentPosition.DiferenciaVertical(b.currentPosition) >= separacion)
+            {
+                return double.PositiveInfinity;
+            }
+
             // Cada vuelo se divide en sus tramos reales: posición actual -> waypoint -> destino.
             // Así se pueden comparar correctamente dos vuelos que tienen waypoint.
             Position[] inicioA = new Position[3];
@@ -549,7 +578,7 @@ namespace FlightLib
         {
             if (this.destinoFinalOriginal == null)
             {
-                this.destinoFinalOriginal = new Position(this.finalPosition.GetX(), this.finalPosition.GetY());
+                this.destinoFinalOriginal = new Position(this.finalPosition.GetX(), this.finalPosition.GetY(), this.finalPosition.GetZ());
             }
             this.tieneWaypoint = true;
             SetFinalPosition(puntoIntermedio);
@@ -573,7 +602,7 @@ namespace FlightLib
             if (dist <= 6.0)
             {
                 tieneWaypoint = false;
-                SetFinalPosition(new Position(destinoFinalOriginal.GetX(), destinoFinalOriginal.GetY()));
+                SetFinalPosition(new Position(destinoFinalOriginal.GetX(), destinoFinalOriginal.GetY(), destinoFinalOriginal.GetZ()));
             }
         }
 
@@ -585,7 +614,7 @@ namespace FlightLib
             {
                 if (rutaRecorrida.Count == 0)
                 {
-                    rutaRecorrida.Add(new Position(act.GetX(), act.GetY()));
+                    rutaRecorrida.Add(new Position(act.GetX(), act.GetY(), act.GetZ()));
                 }
                 else
                 {
@@ -595,7 +624,7 @@ namespace FlightLib
                     double dist = Math.Sqrt(dx * dx + dy * dy);
                     if (dist >= 1.5)
                     {
-                        rutaRecorrida.Add(new Position(act.GetX(), act.GetY()));
+                        rutaRecorrida.Add(new Position(act.GetX(), act.GetY(), act.GetZ()));
                     }
                 }
             }
@@ -608,7 +637,7 @@ namespace FlightLib
             Position act = GetCurrentPosition();
             if (act != null)
             {
-                rutaRecorrida.Add(new Position(act.GetX(), act.GetY()));
+                rutaRecorrida.Add(new Position(act.GetX(), act.GetY(), act.GetZ()));
             }
         }
 
@@ -622,7 +651,7 @@ namespace FlightLib
             rutaRecorrida.Clear();
             foreach (Position posicion in ruta)
             {
-                rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY()));
+                rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY(), posicion.GetZ()));
             }
         }
 

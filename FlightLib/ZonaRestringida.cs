@@ -14,14 +14,23 @@ namespace FlightLib
         private double centroY;
         private double radio;
         private double margenSeguridad;
+        private double flightLevelMinimo;
+        private double flightLevelMaximo;
 
         public ZonaRestringida(string nombre, double centroX, double centroY, double radio, double margenSeguridad)
+            : this(nombre, centroX, centroY, radio, margenSeguridad, 0.0, 600.0)
+        {
+        }
+
+        public ZonaRestringida(string nombre, double centroX, double centroY, double radio, double margenSeguridad, double flightLevelMinimo, double flightLevelMaximo)
         {
             this.nombre = nombre;
             this.centroX = centroX;
             this.centroY = centroY;
             this.radio = radio;
             this.margenSeguridad = margenSeguridad;
+            this.flightLevelMinimo = flightLevelMinimo;
+            this.flightLevelMaximo = flightLevelMaximo;
         }
 
         public string GetNombre()
@@ -47,6 +56,21 @@ namespace FlightLib
         public double GetRadioEfectivo()
         {
             return radio + margenSeguridad;
+        }
+
+        public double GetFlightLevelMinimo()
+        {
+            return flightLevelMinimo;
+        }
+
+        public double GetFlightLevelMaximo()
+        {
+            return flightLevelMaximo;
+        }
+
+        public bool AfectaFlightLevel(double flightLevel)
+        {
+            return flightLevel >= flightLevelMinimo && flightLevel <= flightLevelMaximo;
         }
 
         public bool ContienePunto(double x, double y, bool usarMargen)

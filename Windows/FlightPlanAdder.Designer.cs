@@ -45,6 +45,8 @@
             this.label3 = new System.Windows.Forms.Label();
             this.button_predeterminados = new System.Windows.Forms.Button();
             this.button_salir = new System.Windows.Forms.Button();
+            this.textBox_FL = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // button_añadir
@@ -54,7 +56,7 @@
             this.button_añadir.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button_añadir.ForeColor = System.Drawing.Color.Snow;
             this.button_añadir.Location = new System.Drawing.Point(59, 296);
-            this.button_añadir.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_añadir.Margin = new System.Windows.Forms.Padding(2);
             this.button_añadir.Name = "button_añadir";
             this.button_añadir.Size = new System.Drawing.Size(206, 25);
             this.button_añadir.TabIndex = 0;
@@ -91,7 +93,7 @@
             // 
             this.label_finalPositionX.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.label_finalPositionX.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label_finalPositionX.Location = new System.Drawing.Point(40, 137);
+            this.label_finalPositionX.Location = new System.Drawing.Point(40, 121);
             this.label_finalPositionX.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label_finalPositionX.Name = "label_finalPositionX";
             this.label_finalPositionX.Size = new System.Drawing.Size(120, 21);
@@ -114,17 +116,17 @@
             // textBox_Id
             // 
             this.textBox_Id.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_Id.Location = new System.Drawing.Point(189, 22);
-            this.textBox_Id.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_Id.Location = new System.Drawing.Point(188, 22);
+            this.textBox_Id.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_Id.Name = "textBox_Id";
-            this.textBox_Id.Size = new System.Drawing.Size(101, 22);
+            this.textBox_Id.Size = new System.Drawing.Size(102, 22);
             this.textBox_Id.TabIndex = 5;
             // 
             // textBox_currentPositionX
             // 
             this.textBox_currentPositionX.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox_currentPositionX.Location = new System.Drawing.Point(188, 59);
-            this.textBox_currentPositionX.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_currentPositionX.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_currentPositionX.Name = "textBox_currentPositionX";
             this.textBox_currentPositionX.Size = new System.Drawing.Size(102, 22);
             this.textBox_currentPositionX.TabIndex = 6;
@@ -132,8 +134,8 @@
             // textBox_finalPositionX
             // 
             this.textBox_finalPositionX.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_finalPositionX.Location = new System.Drawing.Point(188, 138);
-            this.textBox_finalPositionX.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_finalPositionX.Location = new System.Drawing.Point(188, 122);
+            this.textBox_finalPositionX.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_finalPositionX.Name = "textBox_finalPositionX";
             this.textBox_finalPositionX.Size = new System.Drawing.Size(102, 22);
             this.textBox_finalPositionX.TabIndex = 7;
@@ -142,7 +144,7 @@
             // 
             this.textBox_velocidad.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox_velocidad.Location = new System.Drawing.Point(188, 221);
-            this.textBox_velocidad.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_velocidad.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_velocidad.Name = "textBox_velocidad";
             this.textBox_velocidad.Size = new System.Drawing.Size(102, 22);
             this.textBox_velocidad.TabIndex = 8;
@@ -151,7 +153,7 @@
             // 
             this.label_currentPositionY.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.label_currentPositionY.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label_currentPositionY.Location = new System.Drawing.Point(40, 96);
+            this.label_currentPositionY.Location = new System.Drawing.Point(40, 84);
             this.label_currentPositionY.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label_currentPositionY.Name = "label_currentPositionY";
             this.label_currentPositionY.Size = new System.Drawing.Size(120, 21);
@@ -162,8 +164,8 @@
             // textBox_currentPositionY
             // 
             this.textBox_currentPositionY.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_currentPositionY.Location = new System.Drawing.Point(188, 97);
-            this.textBox_currentPositionY.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_currentPositionY.Location = new System.Drawing.Point(188, 85);
+            this.textBox_currentPositionY.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_currentPositionY.Name = "textBox_currentPositionY";
             this.textBox_currentPositionY.Size = new System.Drawing.Size(102, 22);
             this.textBox_currentPositionY.TabIndex = 10;
@@ -171,8 +173,8 @@
             // textBox_finalPositionY
             // 
             this.textBox_finalPositionY.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox_finalPositionY.Location = new System.Drawing.Point(188, 182);
-            this.textBox_finalPositionY.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_finalPositionY.Location = new System.Drawing.Point(188, 148);
+            this.textBox_finalPositionY.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_finalPositionY.Name = "textBox_finalPositionY";
             this.textBox_finalPositionY.Size = new System.Drawing.Size(102, 22);
             this.textBox_finalPositionY.TabIndex = 11;
@@ -181,7 +183,7 @@
             // 
             this.label1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.label1.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(40, 181);
+            this.label1.Location = new System.Drawing.Point(40, 147);
             this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(120, 21);
@@ -192,7 +194,7 @@
             // name_company
             // 
             this.name_company.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.name_company.Location = new System.Drawing.Point(188, 257);
+            this.name_company.Location = new System.Drawing.Point(188, 255);
             this.name_company.Name = "name_company";
             this.name_company.Size = new System.Drawing.Size(102, 22);
             this.name_company.TabIndex = 14;
@@ -201,10 +203,10 @@
             // 
             this.label3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.label3.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(39, 256);
+            this.label3.Location = new System.Drawing.Point(40, 256);
             this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(121, 21);
+            this.label3.Size = new System.Drawing.Size(120, 21);
             this.label3.TabIndex = 15;
             this.label3.Text = "Compañía";
             this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -216,7 +218,7 @@
             this.button_predeterminados.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button_predeterminados.ForeColor = System.Drawing.Color.Snow;
             this.button_predeterminados.Location = new System.Drawing.Point(58, 393);
-            this.button_predeterminados.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_predeterminados.Margin = new System.Windows.Forms.Padding(2);
             this.button_predeterminados.Name = "button_predeterminados";
             this.button_predeterminados.Size = new System.Drawing.Size(206, 25);
             this.button_predeterminados.TabIndex = 16;
@@ -231,7 +233,7 @@
             this.button_salir.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button_salir.ForeColor = System.Drawing.Color.Snow;
             this.button_salir.Location = new System.Drawing.Point(59, 333);
-            this.button_salir.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_salir.Margin = new System.Windows.Forms.Padding(2);
             this.button_salir.Name = "button_salir";
             this.button_salir.Size = new System.Drawing.Size(206, 25);
             this.button_salir.TabIndex = 17;
@@ -239,12 +241,35 @@
             this.button_salir.UseVisualStyleBackColor = false;
             this.button_salir.Click += new System.EventHandler(this.button_salir_Click);
             // 
+            // textBox_FL
+            // 
+            this.textBox_FL.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.textBox_FL.Location = new System.Drawing.Point(188, 186);
+            this.textBox_FL.Margin = new System.Windows.Forms.Padding(2);
+            this.textBox_FL.Name = "textBox_FL";
+            this.textBox_FL.Size = new System.Drawing.Size(102, 22);
+            this.textBox_FL.TabIndex = 19;
+            // 
+            // label2
+            // 
+            this.label2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.label2.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Location = new System.Drawing.Point(40, 185);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(120, 21);
+            this.label2.TabIndex = 18;
+            this.label2.Text = "Flight Level";
+            this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // FlightPlanAdder
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
             this.ClientSize = new System.Drawing.Size(335, 426);
+            this.Controls.Add(this.textBox_FL);
+            this.Controls.Add(this.label2);
             this.Controls.Add(this.button_salir);
             this.Controls.Add(this.button_predeterminados);
             this.Controls.Add(this.label3);
@@ -262,7 +287,7 @@
             this.Controls.Add(this.label_currentPositionX);
             this.Controls.Add(this.label_Id);
             this.Controls.Add(this.button_añadir);
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "FlightPlanAdder";
             this.Text = "FlightPlanAdder";
             this.ResumeLayout(false);
@@ -289,5 +314,7 @@
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button button_predeterminados;
         private System.Windows.Forms.Button button_salir;
+        private System.Windows.Forms.TextBox textBox_FL;
+        private System.Windows.Forms.Label label2;
     }
 }

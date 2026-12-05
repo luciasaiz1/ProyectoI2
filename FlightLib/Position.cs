@@ -11,12 +11,19 @@ namespace FlightLib
         // ATRIBUTOS
         double x; 
         double y;
+        double z;
 
         // CONSTRUCTOR
         public Position(double x, double y)
+            : this(x, y, 20000.0)
+        {
+        }
+
+        public Position(double x, double y, double z)
         {
             this.x = x;
             this.y = y;
+            this.z = z;
         }
 
         // MÉTODOS
@@ -29,6 +36,21 @@ namespace FlightLib
         public double GetY()
         { 
             return y;
+        }
+
+        public double GetZ()
+        {
+            return z;
+        }
+
+        public double GetFlightLevel()
+        {
+            return z / 100.0;
+        }
+
+        public double DiferenciaVertical(Position b)
+        {
+            return Math.Abs(z - b.z);
         }
 
         // Retorna la distancia entre las posición que llama al método y la posición que se pasa como parámetro

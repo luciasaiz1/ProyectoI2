@@ -29,7 +29,7 @@ namespace Windows
 
             dataGridView_vuelos.ReadOnly = true; 
             dataGridView_vuelos.AllowUserToAddRows = false; 
-            dataGridView_vuelos.ColumnCount = 8;
+            dataGridView_vuelos.ColumnCount = 9;
             dataGridView_vuelos.RowCount = llistaVuelos.GetCount();
             dataGridView_vuelos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
 
@@ -39,9 +39,10 @@ namespace Windows
             dataGridView_vuelos.Columns[2].HeaderText = "Velocidad (kt)";
             dataGridView_vuelos.Columns[3].HeaderText = "Origen (NM)";
             dataGridView_vuelos.Columns[4].HeaderText = "Destino (NM)";
-            dataGridView_vuelos.Columns[5].HeaderText = "Posición actual (NM)";
-            dataGridView_vuelos.Columns[6].HeaderText = "Teléfono";
-            dataGridView_vuelos.Columns[7].HeaderText = "Correo";
+            dataGridView_vuelos.Columns[5].HeaderText = "Flight Level";
+            dataGridView_vuelos.Columns[6].HeaderText = "Posición actual (NM)";
+            dataGridView_vuelos.Columns[7].HeaderText = "Teléfono";
+            dataGridView_vuelos.Columns[8].HeaderText = "Correo";
 
             for (int i = 0; i < llistaVuelos.GetCount(); i++)
             {
@@ -83,15 +84,17 @@ namespace Windows
             Position origen = plan.GetInitialPosition();
             Position destino = plan.GetFinalPosition();
             Position actual = plan.GetCurrentPosition();
+            double fl = plan.GetFlightLevel();
 
             dataGridView_vuelos.Rows[fila].Cells[0].Value = plan.GetId();
             dataGridView_vuelos.Rows[fila].Cells[1].Value = plan.GetCompany();
             dataGridView_vuelos.Rows[fila].Cells[2].Value = plan.GetVelocidad().ToString("F2");
             dataGridView_vuelos.Rows[fila].Cells[3].Value = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             dataGridView_vuelos.Rows[fila].Cells[4].Value = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
-            dataGridView_vuelos.Rows[fila].Cells[5].Value = actual.GetX().ToString("F2") + " , " + actual.GetY().ToString("F2");
-            dataGridView_vuelos.Rows[fila].Cells[6].Value = llistaVuelos.GetTelefonoCompañia(plan.GetCompany());
-            dataGridView_vuelos.Rows[fila].Cells[7].Value = llistaVuelos.GetCorreoCompañia(plan.GetCompany());
+            dataGridView_vuelos.Rows[fila].Cells[5].Value = ((int)fl).ToString("D3");
+            dataGridView_vuelos.Rows[fila].Cells[6].Value = actual.GetX().ToString("F2") + " , " + actual.GetY().ToString("F2");
+            dataGridView_vuelos.Rows[fila].Cells[7].Value = llistaVuelos.GetTelefonoCompañia(plan.GetCompany());
+            dataGridView_vuelos.Rows[fila].Cells[8].Value = llistaVuelos.GetCorreoCompañia(plan.GetCompany());
         }
     }
 

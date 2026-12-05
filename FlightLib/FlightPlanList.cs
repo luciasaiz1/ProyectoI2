@@ -41,6 +41,20 @@ namespace FlightLib
             return erroresLectura;
         }
 
+        private bool EsFlightLevelNumerico(string texto)
+        {
+            int i = 0;
+            while (i < texto.Length)
+            {
+                if (!char.IsDigit(texto[i]))
+                {
+                    return false;
+                }
+                i = i + 1;
+            }
+            return true;
+        }
+
         // Añade el FlightPlan del parámetro p a la lista, devolviendo si se añadió correctamente 
         public int AddFlightPlan(FlightPlan p)
         {
@@ -70,7 +84,7 @@ namespace FlightLib
             {
                 FlightPlan actual = llistaVuelos[i];
                 FlightPlan guardado = estado.GetFlightPlan(i);
-                actual.SetCurrentPosition(new Position(guardado.GetCurrentPosition().GetX(),guardado.GetCurrentPosition().GetY()));
+                actual.SetCurrentPosition(new Position(guardado.GetCurrentPosition().GetX(),guardado.GetCurrentPosition().GetY(), guardado.GetCurrentPosition().GetZ()));
                 actual.SetVelocidad(guardado.GetVelocidad());
                 actual.RestaurarRutaRecorrida(guardado.GetRutaRecorrida());
             }
@@ -127,7 +141,8 @@ namespace FlightLib
                         Math.Min(distanciaPrimerVuelo,distanciaSegundoVuelo);
 
                     bool conflicto =
-                        distanciaMinima < distanciaSeguridad;
+                        distanciaMinima < distanciaSeguridad ||
+                        llistaVuelos[i].Conflicto(llistaVuelos[j], distanciaSeguridad);
 
                     matriz[i, j] = conflicto;
                     matriz[j, i] = conflicto;
@@ -188,6 +203,11 @@ namespace FlightLib
                     {
                         return false;
                     }
+
+                    if (llistaVuelos[i].Conflicto(llistaVuelos[j], distanciaSeguridad))
+                    {
+                        return false;
+                    }
                 }
             }
 
@@ -211,10 +231,10 @@ namespace FlightLib
                         numLinea++;
                         if (linia.Trim() != "") // Solo si la línea no está vacía la procesamos
                         {
-                            string[] trozos = linia.Trim().Split(' ');
-                            if (trozos.Length != 7)
+                            string[] trozos = linia.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                            if (trozos.Length != 7 && trozos.Length != 8)
                             {
-                                erroresLectura = erroresLectura + "Linea " + numLinea + ": tiene " + trozos.Length + " datos en vez de 7.\n";
+                                erroresLectura = erroresLectura + "Linea " + numLinea + ": tiene " + trozos.Length + " datos en vez de 7 u 8.\n";
                             }
                             else
                             {
@@ -225,12 +245,22 @@ namespace FlightLib
                                     double cpy = Convert.ToDouble(trozos[2]);
                                     double fpx = Convert.ToDouble(trozos[3]);
                                     double fpy = Convert.ToDouble(trozos[4]);
-                                    double velocidad = Convert.ToDouble(trozos[5]); // kt (NM/h)
-                                    string company = trozos[6];
+                                    string flightLevelTexto = trozos.Length == 8 ? trozos[5] : "200";
+                                    double flightLevel = Convert.ToDouble(flightLevelTexto);
+                                    double velocidad = Convert.ToDouble(trozos[trozos.Length == 8 ? 6 : 5]); // kt (NM/h)
+                                    string company = trozos[trozos.Length == 8 ? 7 : 6];
 
-                                    if (string.IsNullOrWhiteSpace(company))
+                                    if (trozos.Length == 8 && (flightLevelTexto.Length != 3 || !EsFlightLevelNumerico(flightLevelTexto)))
+                                    {
+                                        erroresLectura = erroresLectura + "Linea " + numLinea + ": el Flight Level debe tener exactamente 3 digitos.\n";
+                                    }
+                                    else if (string.IsNullOrWhiteSpace(company))
                                     {
                                         erroresLectura = erroresLectura + "Linea " + numLinea + ": falta el nombre de la compañia.\n";
+                                    }
+                                    else if (flightLevel < 0 || flightLevel > 600)
+                                    {
+                                        erroresLectura = erroresLectura + "Linea " + numLinea + ": el Flight Level debe estar entre 0 y 600.\n";
                                     }
                                     else if (velocidad <= 0 || velocidad > 1000)
                                     {
@@ -242,7 +272,7 @@ namespace FlightLib
                                     }
                                     else
                                     {
-                                        llistaVuelos.Add(new FlightPlan(id, cpx, cpy, fpx, fpy, velocidad, company));
+                                        llistaVuelos.Add(new FlightPlan(id, cpx, cpy, fpx, fpy, flightLevel, velocidad, company));
                                     }
                                 }
                                 catch (FormatException)
@@ -279,7 +309,7 @@ namespace FlightLib
             foreach (FlightPlan vol in llistaVuelos)
             {
                 // Formato: ID PosXIni(NM) PosYIni(NM) PosXFin(NM) PosYFin(NM) Velocidad(kt) Compañia
-                string linia = vol.GetId() + " " + vol.GetInitialPosition().GetX() + " " + vol.GetInitialPosition().GetY() + " " + vol.GetFinalPosition().GetX() + " " + vol.GetFinalPosition().GetY() + " " + vol.GetVelocidad() + " " + vol.GetCompany();
+                string linia = vol.GetId() + " " + vol.GetInitialPosition().GetX() + " " + vol.GetInitialPosition().GetY() + " " + vol.GetFinalPosition().GetX() + " " + vol.GetFinalPosition().GetY() + " " + ((int)vol.GetFlightLevel()).ToString("D3") + " " + vol.GetVelocidad() + " " + vol.GetCompany();
                 W.WriteLine(linia);
             }
             W.Close();

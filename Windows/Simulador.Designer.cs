@@ -46,6 +46,7 @@
             this.label3 = new System.Windows.Forms.Label();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
             this.button_IDs = new System.Windows.Forms.Button();
+            this.button_FL = new System.Windows.Forms.Button();
             this.button_compañias = new System.Windows.Forms.Button();
             this.button_exportarCambios = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
@@ -262,6 +263,18 @@
             this.button_IDs.UseVisualStyleBackColor = true;
             this.button_IDs.Click += new System.EventHandler(this.button_IDs_Click);
             // 
+            // button_FL
+            // 
+            this.button_FL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.button_FL.Location = new System.Drawing.Point(182, 828);
+            this.button_FL.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.button_FL.Name = "button_FL";
+            this.button_FL.Size = new System.Drawing.Size(149, 36);
+            this.button_FL.TabIndex = 19;
+            this.button_FL.Text = "Mostrar FL";
+            this.button_FL.UseVisualStyleBackColor = true;
+            this.button_FL.Click += new System.EventHandler(this.button_FL_Click);
+            // 
             // button_compañias
             // 
             this.button_compañias.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -295,6 +308,7 @@
             this.Controls.Add(this.button_exportarCambios);
             this.Controls.Add(this.button_compañias);
             this.Controls.Add(this.button_IDs);
+            this.Controls.Add(this.button_FL);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
@@ -341,6 +355,7 @@
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button button_IDs;
+        private System.Windows.Forms.Button button_FL;
         private System.Windows.Forms.Button button_compañias;
         private System.Windows.Forms.Button button_exportarCambios;
     }

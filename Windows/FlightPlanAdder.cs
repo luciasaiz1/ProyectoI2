@@ -23,11 +23,6 @@ namespace Windows
         public FlightPlanAdder()
         {
             InitializeComponent();
-            label_currentPositionX.Text = "Posición inicial X (NM)";
-            label_currentPositionY.Text = "Posición inicial Y (NM)";
-            label_finalPositionX.Text = "Posición final X (NM)";
-            label1.Text = "Posición final Y (NM)";
-            label_velocidad.Text = "Velocidad (kt)";
         }
         // MÉTODOS
         // Comunicación entre forms
@@ -42,8 +37,8 @@ namespace Windows
             if (!RegistrarCompañiaSiNoExiste("Vueling") || !RegistrarCompañiaSiNoExiste("Iberia"))
                 return;
 
-            plan1 = new FlightPlan("VY2986", 0, 0, 2600, 1400, 60, "Vueling");
-            plan2 = new FlightPlan("IB412", 0, 1400, 2600, 0, 60, "Iberia");
+            plan1 = new FlightPlan("VY2986", 0, 0, 2600, 1400, 200, 60, "Vueling");
+            plan2 = new FlightPlan("IB412", 0, 1400, 2600, 0, 300, 60, "Iberia");
             listaPlanes.AddFlightPlan(plan1);
             listaPlanes.AddFlightPlan(plan2);
             Close();
@@ -89,12 +84,12 @@ namespace Windows
             {
                 if (Convert.ToInt64(textBox_velocidad.Text) < 0)
                 {
-                    MessageBox.Show("La velocidad debe ser un valor positivo en kt.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("La velocidad debe ser un valor positivo en kts.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (Convert.ToInt64(textBox_velocidad.Text) > 1000)
                 {
-                    MessageBox.Show("La velocidad debe ser un valor menor", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("La velocidad debe ser un valor menor a 1000 kts.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (Convert.ToInt32(textBox_currentPositionX.Text) < 0 || Convert.ToInt32(textBox_currentPositionY.Text) < 0 || Convert.ToInt32(textBox_finalPositionX.Text) < 0 || Convert.ToInt32(textBox_finalPositionY.Text) < 0)
@@ -102,12 +97,30 @@ namespace Windows
                     MessageBox.Show("Las posiciones deben ser valores positivos", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
+                string flightLevelTexto = textBox_FL.Text.Trim();
+                if (flightLevelTexto.Length != 3 || !EsFlightLevelNumerico(flightLevelTexto))
+                {
+                    MessageBox.Show("El Flight Level debe tener exactamente 3 dígitos.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                int flightLevel = Convert.ToInt32(flightLevelTexto);
+                if (flightLevel < 0)
+                {
+                    MessageBox.Show("La altura del vuelo debe ser positiva", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (flightLevel > 600)
+                {
+                    MessageBox.Show("La altura del vuelo debe ser menor a FL600", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 string nombreCompañia = name_company.Text.Trim();
                 if (!RegistrarCompañiaSiNoExiste(nombreCompañia))
                     return;
 
-                plan1 = new FlightPlan(textBox_Id.Text, Convert.ToDouble(textBox_currentPositionX.Text), Convert.ToDouble(textBox_currentPositionY.Text), Convert.ToDouble(textBox_finalPositionX.Text), Convert.ToDouble(textBox_finalPositionY.Text), Convert.ToDouble(textBox_velocidad.Text), nombreCompañia);
+                plan1 = new FlightPlan(textBox_Id.Text, Convert.ToDouble(textBox_currentPositionX.Text), Convert.ToDouble(textBox_currentPositionY.Text), Convert.ToDouble(textBox_finalPositionX.Text), Convert.ToDouble(textBox_finalPositionY.Text), flightLevel, Convert.ToDouble(textBox_velocidad.Text), nombreCompañia);
                 listaPlanes.AddFlightPlan(plan1);
 
                 textBox_Id.Text = "";
@@ -115,6 +128,7 @@ namespace Windows
                 textBox_currentPositionY.Text = "";
                 textBox_finalPositionX.Text = "";
                 textBox_finalPositionY.Text = "";
+                textBox_FL.Text = "";
                 textBox_velocidad.Text = "";
                 name_company.Text = "";
             }
@@ -123,6 +137,21 @@ namespace Windows
                 MessageBox.Show("Error en los datos introducidos", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+
+        private bool EsFlightLevelNumerico(string texto)
+        {
+            int i = 0;
+            while (i < texto.Length)
+            {
+                if (!char.IsDigit(texto[i]))
+                {
+                    return false;
+                }
+                i = i + 1;
+            }
+            return true;
+        }
+
         // Cerrar ventana
         private void button_salir_Click(object sender, EventArgs e)
         {

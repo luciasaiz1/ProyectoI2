@@ -25,6 +25,7 @@ namespace Windows
         private Stack<FlightPlanList> stackVuelos = new Stack<FlightPlanList>();
         private const int TAM_AVION = 25;
         private bool mostrarIds = false;
+        private bool mostrarFlightLevels = false;
         private double escala = 1;
         private double maxX = 1;
         private double maxY = 1;
@@ -225,20 +226,32 @@ namespace Windows
         private void SecurityDistance(Graphics g, float centroX, float centroY, float radio, FlightPlan avionActual)
         {
             bool problems = false;
+            bool proximidadHorizontal = false;
             int i = 0;
 
             while (i < llistaVuelos.GetCount())
             {
                 FlightPlan otro = llistaVuelos.GetFlightPlan(i);
-                if (avionActual != otro && avionActual.Conflicto(otro, DistanciaSeguridadFisica()))
+                if (avionActual != otro && avionActual.Distance(otro) < DistanciaSeguridadFisica())
                 {
-                    problems = true;
+                    proximidadHorizontal = true;
+                    if (avionActual.Conflicto(otro, DistanciaSeguridadFisica()))
+                    {
+                        problems = true;
+                    }
                 }
                 i++;
             }
             if (problems)
             {
                 using (Pen lapiz = new Pen(Color.Red, 2))
+                {
+                    g.DrawEllipse(lapiz, centroX - radio, centroY - radio, radio * 2, radio * 2);
+                }
+            }
+            else if (proximidadHorizontal)
+            {
+                using (Pen lapiz = new Pen(Color.Yellow, 2))
                 {
                     g.DrawEllipse(lapiz, centroX - radio, centroY - radio, radio * 2, radio * 2);
                 }
@@ -292,6 +305,17 @@ namespace Windows
                     float y = pixelPantalla(p.GetY()) - TAM_AVION / 2f - tamTexto.Height;
 
                     e.Graphics.DrawString(id, this.Font, Brushes.White, x, y);
+                }
+
+                if (mostrarFlightLevels)
+                {
+                    string flightLevel = "FL" + ((int)plan.GetFlightLevel()).ToString("D3");
+                    SizeF tamTexto = e.Graphics.MeasureString(flightLevel, this.Font);
+
+                    float x = pixelPantalla(p.GetX()) - tamTexto.Width / 2;
+                    float y = pixelPantalla(p.GetY()) + TAM_AVION / 2f;
+
+                    e.Graphics.DrawString(flightLevel, this.Font, Brushes.LightSkyBlue, x, y);
                 }
 
                 // Dibuja la ruta recorrida del vuelo
@@ -356,6 +380,19 @@ namespace Windows
             else
             {
                 button_IDs.Text = "Mostrar IDs";
+            }
+            pictureBox_espacioAereo.Invalidate();
+        }
+        private void button_FL_Click(object sender, EventArgs e)
+        {
+            mostrarFlightLevels = !mostrarFlightLevels;
+            if (mostrarFlightLevels)
+            {
+                button_FL.Text = "Ocultar FL";
+            }
+            else
+            {
+                button_FL.Text = "Mostrar FL";
             }
             pictureBox_espacioAereo.Invalidate();
         }
@@ -452,11 +489,11 @@ namespace Windows
             return vuelosEnConflicto;
         }
         // Revisar si hay conflicto 
-        private void RevisarConflictoInicial()
+        private bool RevisarConflictoInicial()
         {
             if (conflictoRevisado)
             {
-                return; // Solo se pregunta la primera vez
+                return false; // Solo se pregunta la primera vez
             }
             conflictoRevisado = true;
 
@@ -465,13 +502,14 @@ namespace Windows
 
             if (vuelosEnConflicto == "")
             {
-                return; // No hay conflictos, no se muestra ningún mensaje
+                return false; // No hay conflictos, no se muestra ningún mensaje
             }
 
             DialogResult respuesta = MessageBox.Show("Los siguientes vuelos entrarán en conflicto:\n\n" + vuelosEnConflicto + "\n¿Quieres resolverlos?", "Conflictos", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
             if (respuesta == DialogResult.Yes)
             {
+                resolverAutomaticamente = true;
                 // Guardamos las velocidades antes de resolver los conflictos
                 double[] velocidadesAntes = new double[llistaVuelos.GetCount()];
                 int k = 0;
@@ -481,7 +519,7 @@ namespace Windows
                     k = k + 1;
                 }
 
-                llistaVuelos.ResolverConflictos(DistanciaSeguridadFisica(), tiempoCiclo);
+                bool conflictosResueltos = llistaVuelos.ResolverConflictos(DistanciaSeguridadFisica(), tiempoCiclo);
 
                 // Guardamos los cambios de velocidad en el registro
                 int j = 0;
@@ -500,7 +538,7 @@ namespace Windows
                 bool[,] matrizDespues = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
                 string conflictosRestantes = ObtenerTextoConflictos(matrizDespues);
 
-                if (conflictosRestantes == "")
+                if (conflictosResueltos && conflictosRestantes == "")
                 {
                     MessageBox.Show("Todos los conflictos se han resuelto.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -508,7 +546,11 @@ namespace Windows
                 {
                     MessageBox.Show("No se han podido resolver todos los conflictos. La simulación continuará igual.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
+
+                return true;
             }
+
+            return false;
         }
 
         //Comprobamos si el cambio de velocidad elimina el conflicto
@@ -548,9 +590,12 @@ namespace Windows
         // Mueve los aviones según el tiempo de ciclo y actualiza la posición de los PictureBox
         private void button_mover_Click(object sender, EventArgs e)
         {
-            RevisarConflictoInicial();
+            bool resolverConflictos = RevisarConflictoInicial();
 
-            ResolverConflictoVelocidad();
+            if (resolverConflictos)
+            {
+                ResolverConflictoVelocidad();
+            }
 
             stackVuelos.Push(llistaVuelos.Clone());
             llistaVuelos.Move(tiempoCiclo);
@@ -565,6 +610,7 @@ namespace Windows
             }
             AplicarVectoringZonas();
             RevisarIncursionesZonas();
+            ResolverConflictosSobreLaMarcha(); 
 
             for (int i = 0; i < llistaVuelos.GetCount(); i++)
             {
@@ -712,6 +758,7 @@ namespace Windows
         private void button_reset_Click(object sender, EventArgs e)
         {
             bool estabaEnAutomatico = reloj.Enabled;
+            resolverAutomaticamente = false;
             reloj.Stop();
 
             DialogResult result = MessageBox.Show("Estás seguro de que quieres reiniciar la simulación? (Perderás todos los cambios aplicados)", "Reiniciar simulación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -787,10 +834,11 @@ namespace Windows
                         double yActual = planOriginal.GetCurrentPosition().GetY();
                         double xFinal = planOriginal.GetFinalPosition().GetX();
                         double yFinal = planOriginal.GetFinalPosition().GetY();
+                        double flightLevel = planOriginal.GetFlightLevel();
                         double velocitat = planOriginal.GetVelocidad();
                         string companyia = planOriginal.GetCompany();
 
-                        FlightPlan planActualitzat = new FlightPlan(id, xActual, yActual, xFinal, yFinal, velocitat, companyia);
+                        FlightPlan planActualitzat = new FlightPlan(id, xActual, yActual, xFinal, yFinal, flightLevel, velocitat, companyia);
 
                         llistaTemporal.AddFlightPlan(planActualitzat);
                     }
@@ -1143,23 +1191,23 @@ namespace Windows
                 {
                     FlightPlan v2 = llistaVuelos.GetFlightPlan(j);
 
-                    if (v1.AnticiparConflictoConWaypoint(v2, distanciaSeguridad))
+                    if (v1.AnticiparConflictoConWaypoint(v2, DistanciaSeguridadFisica()))
                     {
                         //Probamos primero de reducir la velocidad del vuelo más rápido; si no se puede, probamos con el otro vuelo
                         if (v1.GetVelocidad() >= v2.GetVelocidad())
                         {
-                            bool resuelto = v1.ResolverConflictoConWaypoint(v2, distanciaSeguridad);
+                            bool resuelto = v1.ResolverConflictoConWaypoint(v2, DistanciaSeguridadFisica());
                             if (!resuelto)
                             {
-                                v2.ResolverConflictoConWaypoint(v1, distanciaSeguridad);
+                                v2.ResolverConflictoConWaypoint(v1, DistanciaSeguridadFisica());
                             }
                         }
                         else
                         {
-                            bool resuelto = v2.ResolverConflictoConWaypoint(v1, distanciaSeguridad);
+                            bool resuelto = v2.ResolverConflictoConWaypoint(v1, DistanciaSeguridadFisica());
                             if (!resuelto)
                             {
-                                v1.ResolverConflictoConWaypoint(v2, distanciaSeguridad);
+                                v1.ResolverConflictoConWaypoint(v2, DistanciaSeguridadFisica());
                             }
                         }
                     }
@@ -1170,8 +1218,41 @@ namespace Windows
                 i = i + 1;
             }
         }
+        private bool resolverAutomaticamente = false;
+        // Las rutas pueden cambiar durante la simulación (waypoints nuevos o desplazados),
+        // así que se vuelve a comprobar y resolver tras cada movimiento
+        private void ResolverConflictosSobreLaMarcha()
+        {
+            if (!resolverAutomaticamente)
+            {
+                return;
+            }
+
+            bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
+            if (ObtenerTextoConflictos(matriz) == "")
+            {
+                return;
+            }
+
+            double[] velocidadesAntes = new double[llistaVuelos.GetCount()];
+            for (int k = 0; k < llistaVuelos.GetCount(); k++)
+            {
+                velocidadesAntes[k] = llistaVuelos.GetFlightPlan(k).GetVelocidad();
+            }
+
+            llistaVuelos.ResolverConflictos(DistanciaSeguridadFisica(), tiempoCiclo);
+
+            for (int j = 0; j < llistaVuelos.GetCount(); j++)
+            {
+                FlightPlan v = llistaVuelos.GetFlightPlan(j);
+                if (v.GetVelocidad() != velocidadesAntes[j])
+                {
+                    string tel = llistaVuelos.GetTelefonoCompañia(v.GetCompany());
+                    string mail = llistaVuelos.GetCorreoCompañia(v.GetCompany());
+                    registroCambiosVelocidad.Add("Vuelo: " + v.GetId() + " | Compañía: " + v.GetCompany() + " | Teléfono: " + tel + " | Correo: " + mail + " | Velocidad anterior: " + velocidadesAntes[j].ToString("F2") + " -> Nueva velocidad: " + v.GetVelocidad().ToString("F2"));
+                }
+            }
+        }
     }
 }
  
-    
-
