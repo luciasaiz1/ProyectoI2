@@ -71,8 +71,13 @@ namespace FlightLib
 
         public bool InterceptaSegmento(double x1, double y1, double x2, double y2)
         {
+            return InterceptaSegmento(x1, y1, x2, y2, 0.0);
+        }
+
+        public bool InterceptaSegmento(double x1, double y1, double x2, double y2, double margenAdicional)
+        {
             // Verificar si alguno de los extremos del segmento está dentro de la zona restringida
-            if (ContienePunto(x1, y1, true) || ContienePunto(x2, y2, true))
+            if (ContienePuntoConMargen(x1, y1, margenAdicional) || ContienePuntoConMargen(x2, y2, margenAdicional))
             {
                 return true;
             }
@@ -84,7 +89,7 @@ namespace FlightLib
             // Evitar división por cero si los puntos son iguales
             if (longitudCuadrada == 0)
             {
-                return ContienePunto(x1, y1, true);
+                return ContienePuntoConMargen(x1, y1, margenAdicional);
             }
 
             // Busca el punto del segmento que está más cerca del centro de la zona.
@@ -103,7 +108,15 @@ namespace FlightLib
             double closestX = x1 + t * dx;
             double closestY = y1 + t * dy;
 
-            return ContienePunto(closestX, closestY, true);
+            return ContienePuntoConMargen(closestX, closestY, margenAdicional);
+        }
+
+        private bool ContienePuntoConMargen(double x, double y, double margenAdicional)
+        {
+            double dx = x - centroX;
+            double dy = y - centroY;
+            double distancia = Math.Sqrt(dx * dx + dy * dy);
+            return distancia <= GetRadioEfectivo() + margenAdicional;
         }
 
         // Método auxiliar para verificar si un punto está dentro de alguna zona restringida de una lista
@@ -128,6 +141,11 @@ namespace FlightLib
         }
 
         public Position CalcularPuntoVectoring(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas)
+        {
+            return CalcularPuntoVectoring(origenX, origenY, destinoX, destinoY, todasLasZonas, 0.0);
+        }
+
+        public Position CalcularPuntoVectoring(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas, double margenAdicional)
         {
             // Calcular el vector de dirección del segmento
             double dirX = destinoX - origenX;
@@ -165,8 +183,8 @@ namespace FlightLib
             double cand2X = baseX + perp2X * offsetLateral;
             double cand2Y = baseY + perp2Y * offsetLateral;
 
-            bool cand1Valido = !EstaEnAlgunaZona(cand1X, cand1Y, todasLasZonas);
-            bool cand2Valido = !EstaEnAlgunaZona(cand2X, cand2Y, todasLasZonas);
+            bool cand1Valido = RutaValida(origenX, origenY, cand1X, cand1Y, destinoX, destinoY, todasLasZonas, margenAdicional);
+            bool cand2Valido = RutaValida(origenX, origenY, cand2X, cand2Y, destinoX, destinoY, todasLasZonas, margenAdicional);
 
             double dist1 = Math.Sqrt((cand1X - origenX) * (cand1X - origenX) + (cand1Y - origenY) * (cand1Y - origenY));
             double dist2 = Math.Sqrt((cand2X - origenX) * (cand2X - origenX) + (cand2Y - origenY) * (cand2Y - origenY));
@@ -187,6 +205,22 @@ namespace FlightLib
             {
                 return new Position(cand2X, cand2Y);
             }
+        }
+
+        private bool RutaValida(double origenX, double origenY, double waypointX, double waypointY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas, double margenAdicional)
+        {
+            int i = 0;
+            while (i < todasLasZonas.Count)
+            {
+                ZonaRestringida zona = todasLasZonas[i];
+                if (zona.InterceptaSegmento(origenX, origenY, waypointX, waypointY, margenAdicional) ||
+                    zona.InterceptaSegmento(waypointX, waypointY, destinoX, destinoY, margenAdicional))
+                {
+                    return false;
+                }
+                i = i + 1;
+            }
+            return true;
         }
 
     }

@@ -155,6 +155,10 @@ namespace Windows
         {
             return distanciaSeguridad + TamañoAvionEnNM();
         }
+        private double MargenZonaFisico()
+        {
+            return distanciaSeguridad + TamañoAvionEnNM() / 2.0 + 0.5;
+        }
         // Recalcula la escala si cambiamos el tamaño de la ventana
         private void Simulador_Resize(object sender, EventArgs e)
         {
@@ -1063,8 +1067,9 @@ namespace Windows
                 {
                     ZonaRestringida zona = zonasRestringidas[z];
 
-                    bool cruzaTramoActual = zona.InterceptaSegmento(actual.GetX(), actual.GetY(), objetivoActual.GetX(), objetivoActual.GetY());
-                    bool cruzaDestinoFinal = zona.InterceptaSegmento(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY());
+                    double margenZona = MargenZonaFisico();
+                    bool cruzaTramoActual = zona.InterceptaSegmento(actual.GetX(), actual.GetY(), objetivoActual.GetX(), objetivoActual.GetY(), margenZona);
+                    bool cruzaDestinoFinal = zona.InterceptaSegmento(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY(), margenZona);
 
                     if (cruzaTramoActual || cruzaDestinoFinal)
                     {
@@ -1084,7 +1089,7 @@ namespace Windows
 
                 if (zonaMasCercana != null)
                 {
-                    Position puntoEscape = zonaMasCercana.CalcularPuntoVectoring(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY(), zonasRestringidas);
+                    Position puntoEscape = zonaMasCercana.CalcularPuntoVectoring(actual.GetX(), actual.GetY(), destinoFinal.GetX(), destinoFinal.GetY(), zonasRestringidas, MargenZonaFisico());
                     plan.AsignarVectoring(puntoEscape);
                 }
 

@@ -75,7 +75,7 @@ namespace Windows
         // Añade valores predeterminados a distancia y ciclo
         private void button_predeterminado_Click(object sender, EventArgs e)
         {
-            distanciaSeguridad = 40;
+            distanciaSeguridad = 5;
             tiempoCiclo = 10;
             this.DialogResult = DialogResult.OK;
             this.Close();   // Cerrar el formulario y volver al menú principal
