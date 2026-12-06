@@ -64,8 +64,8 @@
             this.label_tituloZonas = new System.Windows.Forms.Label();
             this.dataGridView_vuelos = new System.Windows.Forms.DataGridView();
             this.panel_central = new System.Windows.Forms.Panel();
-            this.panel_derecho = new System.Windows.Forms.Panel();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
+            this.panel_derecho = new System.Windows.Forms.Panel();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -76,8 +76,8 @@
             this.panel_zonas.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).BeginInit();
             this.panel_central.SuspendLayout();
-            this.panel_derecho.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
+            this.panel_derecho.SuspendLayout();
             this.SuspendLayout();
             // 
             // Label_Info
@@ -513,6 +513,22 @@
             this.panel_central.Size = new System.Drawing.Size(776, 847);
             this.panel_central.TabIndex = 1;
             // 
+            // pictureBox_espacioAereo
+            // 
+            this.pictureBox_espacioAereo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
+            this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
+            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(16, 74);
+            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
+            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(1000, 723);
+            this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox_espacioAereo.TabIndex = 0;
+            this.pictureBox_espacioAereo.TabStop = false;
+            // 
             // panel_derecho
             // 
             this.panel_derecho.Controls.Add(this.button_exportarCambios);
@@ -534,22 +550,6 @@
             this.panel_derecho.Name = "panel_derecho";
             this.panel_derecho.Size = new System.Drawing.Size(394, 847);
             this.panel_derecho.TabIndex = 2;
-            // 
-            // pictureBox_espacioAereo
-            // 
-            this.pictureBox_espacioAereo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
-            this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
-            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(16, 74);
-            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
-            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(1000, 723);
-            this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pictureBox_espacioAereo.TabIndex = 0;
-            this.pictureBox_espacioAereo.TabStop = false;
             // 
             // Simulador
             // 
@@ -578,8 +578,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).EndInit();
             this.panel_central.ResumeLayout(false);
             this.panel_central.PerformLayout();
-            this.panel_derecho.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).EndInit();
+            this.panel_derecho.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
