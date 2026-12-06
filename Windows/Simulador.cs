@@ -33,16 +33,21 @@ namespace Windows
         private List<ZonaRestringida> zonasRestringidas = new List<ZonaRestringida>();
         private bool vectoringActivo = true;
         private List<string> alertasZonaMostradas = new List<string>();
+        private string usuarioActual;
 
         //CONSTRUCTOR
-        public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo)
+        public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo, string usuario)
         {
             InitializeComponent();
 
+            dataGridView_vuelos.Columns.Add("col_id", "Vuelo");
+            dataGridView_vuelos.Columns.Add("col_FL", "Flight Level");
+            dataGridView_vuelos.Columns.Add("col_velocidad", "Velocidad");
             this.llistaVuelos = vuelos;
             this.distanciaSeguridad = distancia;
             this.tiempoCiclo = ciclo;
             this.stackVuelos = stack;
+            this.usuarioActual = usuario;
             this.stackVuelos.Clear();
             this.llistaVuelos.RestartAll();
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
@@ -64,6 +69,7 @@ namespace Windows
             CalcularEscala();
             MostrarAvionesIniciales();
             RevisarConflictoInicial();
+            ActualizarPanelIzquierdo();
         }
 
         // MÉTODOS
@@ -454,6 +460,8 @@ namespace Windows
                 }
             }
 
+
+
             if (hayConflictoGeneral)
             {
                 Label_Conflicto.Text = "¡CONFLICTO! Distancia mínima: " + minDistanciaGlobal.ToString("F2") + " NM";
@@ -472,6 +480,101 @@ namespace Windows
                 }
                 Label_Conflicto.ForeColor = Color.Green;
             }
+        }
+
+        // Actualiza la tabla con los datos actuales de todos los vuelos
+        private void ActualizarTablaVuelos()
+        {
+            dataGridView_vuelos.Rows.Clear();
+
+            int i = 0;
+
+            while (i < llistaVuelos.GetCount())
+            {
+                FlightPlan plan = llistaVuelos.GetFlightPlan(i);
+
+                string id = plan.GetId();
+                string flightLevel = "FL" + ((int)plan.GetFlightLevel()).ToString("D3");
+                string velocidad = plan.GetVelocidad().ToString("F2") + " kt";
+
+                dataGridView_vuelos.Rows.Add(id, flightLevel, velocidad);
+
+                i = i + 1;
+            }
+        }
+
+        // Actualiza las alertas de conflictos y zonas restringidas
+        private void ActualizarAlertas()
+        {
+            // MIS DATOS
+            label_datos.Text =
+                "Usuario: " + usuarioActual + "\r\n" +
+                "Tiempo de ciclo: " + tiempoCiclo + " min\r\n" +
+                "Distancia de seguridad: " + distanciaSeguridad + " NM";
+
+
+            // CONFLICTOS ACTUALES
+            string textoConflictos = "";
+            bool hayConflictos = false;
+
+            for (int i = 0; i < llistaVuelos.GetCount(); i++)
+            {
+                for (int j = i + 1; j < llistaVuelos.GetCount(); j++)
+                {
+                    FlightPlan vuelo1 = llistaVuelos.GetFlightPlan(i);
+                    FlightPlan vuelo2 = llistaVuelos.GetFlightPlan(j);
+
+                    if (vuelo1.Conflicto(vuelo2, DistanciaSeguridadFisica()))
+                    {
+                        textoConflictos += vuelo1.GetId() + " y " + vuelo2.GetId() + "\r\n";
+                        hayConflictos = true;
+                    }
+                }
+            }
+
+            if (!hayConflictos)
+            {
+                textoConflictos = "No hay conflictos actualmente.";
+            }
+
+            label_conflictos.Text = textoConflictos;
+
+
+            // ZONAS RESTRINGIDAS
+            string textoZonas = "";
+            bool hayVuelosEnZona = false;
+
+            for (int i = 0; i < llistaVuelos.GetCount(); i++)
+            {
+                FlightPlan plan = llistaVuelos.GetFlightPlan(i);
+                Position posicion = plan.GetCurrentPosition();
+
+                for (int j = 0; j < zonasRestringidas.Count; j++)
+                {
+                    ZonaRestringida zona = zonasRestringidas[j];
+
+                    if (zona.AfectaFlightLevel(plan.GetFlightLevel()) &&
+                        zona.ContienePunto(posicion.GetX(), posicion.GetY(), false))
+                    {
+                        textoZonas += plan.GetId() + " -> " + zona.GetNombre() + "\r\n";
+                        hayVuelosEnZona = true;
+                    }
+                }
+            }
+
+            if (!hayVuelosEnZona)
+            {
+                textoZonas = "Ningún vuelo dentro de zonas restringidas.";
+            }
+
+            label_zonas.Text = textoZonas;
+        }
+
+        // Actualiza toda la información del panel izquierdo
+        private void ActualizarPanelIzquierdo()
+        {
+            ActualizarTablaVuelos();
+            ActualizarAlertas();
         }
 
         // Funciones relevantes antes de los movimientos
@@ -621,6 +724,7 @@ namespace Windows
                 ColocarAvion(llistaPictures[i], llistaVuelos.GetFlightPlan(i));
             }
             DistanciasLabel();
+            ActualizarPanelIzquierdo();
 
             // Comprobamos si todos los vuelos han llegado a su destino y desactivamos los botones si es así
             bool todosHanLlegado = true;
@@ -697,6 +801,7 @@ namespace Windows
             button_mover.Enabled = true;
 
             DistanciasLabel();
+            ActualizarPanelIzquierdo();
             pictureBox_espacioAereo.Invalidate();
         }
 
@@ -811,6 +916,7 @@ namespace Windows
             conflictoRevisado = false;
             pictureBox_espacioAereo.Invalidate();
             RevisarConflictoInicial();
+            ActualizarPanelIzquierdo();
         }
 
         // Guardar estado actual de la simulación en un fichero en cualquier momento de la simulación (última posición de los vuelos)

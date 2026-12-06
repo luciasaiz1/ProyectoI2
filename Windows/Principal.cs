@@ -20,18 +20,22 @@ namespace Windows
         private Stack<FlightPlanList> stackVuelos = new Stack<FlightPlanList>();
         private double distanciaSeguridad = 0;
         private double tiempoCiclo = 0;
+        private string usuarioActual;
 
         // CONSTRUCTOR
         public Principal(string usuario)
         {
             InitializeComponent();
             this.Text = "Deconflicting Tool - Menú principal ⋅ Usuario: " + usuario;
+            this.usuarioActual = usuario;
 
             pictureBoxTutorialLeft.Image = Properties.Resources.tutorial1;
             pictureBoxTutorialRight.Image = Properties.Resources.tutorial2;
 
             pictureBoxTutorialLeft.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxTutorialRight.SizeMode = PictureBoxSizeMode.Zoom;
+
+
 
             // Abre la ventana maximizada
             this.WindowState = FormWindowState.Maximized;
@@ -159,7 +163,7 @@ namespace Windows
 
             if (listaVuelos.GetCount() > 0)
             {
-                Simulador formSim = new Simulador(listaVuelos, stackVuelos, this.distanciaSeguridad, this.tiempoCiclo);
+                Simulador formSim = new Simulador(listaVuelos, stackVuelos, this.distanciaSeguridad, this.tiempoCiclo, this.usuarioActual);
                 formSim.ShowDialog();
             }
             else
