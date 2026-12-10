@@ -186,7 +186,7 @@ namespace Windows
 
         private void gestionarCompañíasBDToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestiónCompañíasForm form = new GestiónCompañíasForm();
+            GestiónCompañías form = new GestiónCompañías();
             form.ShowDialog();
         }
     }

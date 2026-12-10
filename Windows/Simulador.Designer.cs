@@ -64,9 +64,13 @@
             this.label_tituloZonas = new System.Windows.Forms.Label();
             this.dataGridView_vuelos = new System.Windows.Forms.DataGridView();
             this.panel_central = new System.Windows.Forms.Panel();
-            this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
             this.panel_derecho = new System.Windows.Forms.Panel();
             this.button_zonas = new System.Windows.Forms.Button();
+            this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+            this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
+            this.compañíasBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.cambiarParámetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -77,8 +81,9 @@
             this.panel_zonas.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).BeginInit();
             this.panel_central.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
             this.panel_derecho.SuspendLayout();
+            this.menuStrip1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
             this.SuspendLayout();
             // 
             // Label_Info
@@ -342,6 +347,7 @@
             // panel_izquierdo
             // 
             this.panel_izquierdo.Controls.Add(this.tableLayoutPanel_izquierdo);
+            this.panel_izquierdo.Controls.Add(this.menuStrip1);
             this.panel_izquierdo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel_izquierdo.Location = new System.Drawing.Point(2, 2);
             this.panel_izquierdo.Margin = new System.Windows.Forms.Padding(2);
@@ -529,22 +535,6 @@
             this.panel_central.Size = new System.Drawing.Size(582, 689);
             this.panel_central.TabIndex = 1;
             // 
-            // pictureBox_espacioAereo
-            // 
-            this.pictureBox_espacioAereo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
-            this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
-            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(12, 60);
-            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(2);
-            this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
-            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(750, 589);
-            this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pictureBox_espacioAereo.TabIndex = 0;
-            this.pictureBox_espacioAereo.TabStop = false;
-            // 
             // panel_derecho
             // 
             this.panel_derecho.Controls.Add(this.button_zonas);
@@ -582,6 +572,57 @@
             this.button_zonas.UseVisualStyleBackColor = false;
             this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
             // 
+            // menuStrip1
+            // 
+            this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.compañíasBDToolStripMenuItem});
+            this.menuStrip1.Location = new System.Drawing.Point(0, 0);
+            this.menuStrip1.Name = "menuStrip1";
+            this.menuStrip1.Size = new System.Drawing.Size(296, 24);
+            this.menuStrip1.TabIndex = 1;
+            this.menuStrip1.Text = "menuStrip1";
+            // 
+            // pictureBox_espacioAereo
+            // 
+            this.pictureBox_espacioAereo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
+            this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
+            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(12, 60);
+            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(2);
+            this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
+            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(750, 589);
+            this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox_espacioAereo.TabIndex = 0;
+            this.pictureBox_espacioAereo.TabStop = false;
+            // 
+            // compañíasBDToolStripMenuItem
+            // 
+            this.compañíasBDToolStripMenuItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
+            this.compañíasBDToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.cambiarParámetrosToolStripMenuItem,
+            this.compañíaBDToolStripMenuItem});
+            this.compañíasBDToolStripMenuItem.ForeColor = System.Drawing.Color.White;
+            this.compañíasBDToolStripMenuItem.Name = "compañíasBDToolStripMenuItem";
+            this.compañíasBDToolStripMenuItem.Size = new System.Drawing.Size(69, 20);
+            this.compañíasBDToolStripMenuItem.Text = "Opciones";
+            // 
+            // cambiarParámetrosToolStripMenuItem
+            // 
+            this.cambiarParámetrosToolStripMenuItem.Name = "cambiarParámetrosToolStripMenuItem";
+            this.cambiarParámetrosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
+            this.cambiarParámetrosToolStripMenuItem.Text = "Cambiar parámetros";
+            this.cambiarParámetrosToolStripMenuItem.Click += new System.EventHandler(this.cambiarParámetrosToolStripMenuItem_Click);
+            // 
+            // compañíaBDToolStripMenuItem
+            // 
+            this.compañíaBDToolStripMenuItem.Name = "compañíaBDToolStripMenuItem";
+            this.compañíaBDToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
+            this.compañíaBDToolStripMenuItem.Text = "Gestionar compañías BD";
+            this.compañíaBDToolStripMenuItem.Click += new System.EventHandler(this.compañíaBDToolStripMenuItem_Click);
+            // 
             // Simulador
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -590,6 +631,7 @@
             this.ClientSize = new System.Drawing.Size(1186, 693);
             this.Controls.Add(this.tableLayoutPanel_principal);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.MainMenuStrip = this.menuStrip1;
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "Simulador";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -597,6 +639,7 @@
             this.Resize += new System.EventHandler(this.Simulador_Resize);
             this.tableLayoutPanel_principal.ResumeLayout(false);
             this.panel_izquierdo.ResumeLayout(false);
+            this.panel_izquierdo.PerformLayout();
             this.tableLayoutPanel_izquierdo.ResumeLayout(false);
             this.panel_alertas.ResumeLayout(false);
             this.tableLayoutPanel_alertas.ResumeLayout(false);
@@ -609,8 +652,10 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).EndInit();
             this.panel_central.ResumeLayout(false);
             this.panel_central.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).EndInit();
             this.panel_derecho.ResumeLayout(false);
+            this.menuStrip1.ResumeLayout(false);
+            this.menuStrip1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -655,5 +700,9 @@
         private System.Windows.Forms.Label label_conflictos;
         private System.Windows.Forms.Label label_zonas;
         private System.Windows.Forms.Button button_zonas;
+        private System.Windows.Forms.MenuStrip menuStrip1;
+        private System.Windows.Forms.ToolStripMenuItem compañíasBDToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem cambiarParámetrosToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem compañíaBDToolStripMenuItem;
     }
 }

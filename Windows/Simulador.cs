@@ -39,10 +39,12 @@ namespace Windows
         public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo, string usuario)
         {
             InitializeComponent();
+            pictureBox_espacioAereo.MouseClick += pictureBox_espacioAereo_MouseClick;
 
             dataGridView_vuelos.Columns.Add("col_id", "Vuelo");
             dataGridView_vuelos.Columns.Add("col_FL", "Flight Level");
             dataGridView_vuelos.Columns.Add("col_velocidad", "Velocidad");
+            dataGridView_vuelos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             this.llistaVuelos = vuelos;
             this.distanciaSeguridad = distancia;
             this.tiempoCiclo = ciclo;
@@ -55,7 +57,6 @@ namespace Windows
 
             Label_Info.Text = "Distancia de seguridad: " + this.distanciaSeguridad + " NM | Tiempo de ciclo: " + this.tiempoCiclo + " min";
 
-            InicializarZonasRestringidas();
             AplicarVectoringZonas();
 
             int r = 0;
@@ -606,13 +607,28 @@ namespace Windows
 
             bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
             string vuelosEnConflicto = ObtenerTextoConflictos(matriz);
+            string vuelosEnZonas = ObtenerTextoConflictosZonas();
 
-            if (vuelosEnConflicto == "")
+            if (vuelosEnConflicto == "" && vuelosEnZonas == "")
             {
                 return false; // No hay conflictos, no se muestra ningún mensaje
             }
 
-            DialogResult respuesta = MessageBox.Show("Los siguientes vuelos entrarán en conflicto:\n\n" + vuelosEnConflicto + "\n¿Quieres resolverlos?", "Conflictos", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (vuelosEnConflicto == "")
+            {
+                // Solo hay entradas en zonas: no se pueden resolver cambiando velocidades
+                MessageBox.Show("Los siguientes vuelos entrarán en una zona restringida:\n\n" + vuelosEnZonas, "Zonas restringidas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            string mensaje = "Los siguientes vuelos entrarán en conflicto:\n\n" + vuelosEnConflicto;
+            if (vuelosEnZonas != "")
+            {
+                mensaje += "\nAdemás, los siguientes vuelos entrarán en una zona restringida:\n\n" + vuelosEnZonas;
+            }
+            mensaje += "\n¿Quieres resolver los conflictos entre vuelos?";
+
+            DialogResult respuesta = MessageBox.Show(mensaje, "Conflictos", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
 
             if (respuesta == DialogResult.Yes)
             {
@@ -644,6 +660,36 @@ namespace Windows
 
                 bool[,] matrizDespues = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
                 string conflictosRestantes = ObtenerTextoConflictos(matrizDespues);
+                string zonasRestantes = ObtenerTextoConflictosZonas();   // las zonas no se resuelven cambiando velocidades
+
+                bool vuelosResueltos = conflictosResueltos && conflictosRestantes == "";
+
+                if (vuelosResueltos && zonasRestantes == "")
+                {
+                    MessageBox.Show("Todos los conflictos se han resuelto.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    string aviso;
+
+                    if (vuelosResueltos)
+                    {
+                        aviso = "Los conflictos entre vuelos se han resuelto.";
+                    }
+                    else
+                    {
+                        aviso = "No se han podido resolver todos los conflictos entre vuelos.";
+                    }
+
+                    if (zonasRestantes != "")
+                    {
+                        aviso += "\n\nLos siguientes vuelos seguirán entrando en una zona restringida (esto no se resuelve cambiando velocidades):\n\n" + zonasRestantes;
+                    }
+
+                    aviso += "\nLa simulación continuará igual.";
+
+                    MessageBox.Show(aviso, "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
 
                 if (conflictosResueltos && conflictosRestantes == "")
                 {
@@ -689,7 +735,18 @@ namespace Windows
             }
             else
             {
-                MessageBox.Show("Con las nuevas velocidades ya no habrá conflicto. Distancia mínima prevista: " + dminGlobal.ToString("F2") + " NM (seguridad efectiva: " + DistanciaSeguridadFisica().ToString("F2") + " NM)", "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string zonasRestantes = ObtenerTextoConflictosZonas();
+                string mensaje = "Con las nuevas velocidades ya no habrá conflicto entre vuelos. Distancia mínima prevista: " + dminGlobal.ToString("F2") + " NM (seguridad efectiva: " + DistanciaSeguridadFisica().ToString("F2") + " NM)";
+
+                if (zonasRestantes != "")
+                {
+                    mensaje += "\n\nPero estos vuelos entrarán en una zona restringida:\n\n" + zonasRestantes;
+                    MessageBox.Show(mensaje, "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show(mensaje, "Resultado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
         }
 
@@ -813,18 +870,18 @@ namespace Windows
             bool estabaEnAutomatico = reloj.Enabled;
             reloj.Stop();
 
-            bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(distanciaSeguridad, double.PositiveInfinity);
-            bool hayConflictoFuturo = ObtenerTextoConflictos(matriz) != "";
+            bool[,] matriz = llistaVuelos.ObtenerMatrizConflictos(DistanciaSeguridadFisica(), double.PositiveInfinity);
+            bool hayConflictoFuturo = ObtenerTextoConflictos(matriz) != "" || ObtenerTextoConflictosZonas() != "";
 
             if (hayConflictoFuturo)
             {
-                MessageBox.Show("¡ATENCIÓN! Si mantienen su velocidad, algunos vuelos entrarán en conflicto.", "Anticipar conflicto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("¡ATENCIÓN! Si mantienen su velocidad, algunos vuelos entrarán en conflicto o en una zona restringida.", "Anticipar conflicto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 conflictoRevisado = false;
-                RevisarConflictoInicial();
+                RevisarConflictoInicial();   // muestra el detalle
             }
             else
             {
-                MessageBox.Show("Ningún vuelo entrará en conflicto con las velocidades actuales.", "Anticipar conflicto", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Ningún vuelo entrará en conflicto ni en una zona restringida con las velocidades actuales.", "Anticipar conflicto", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
             //Si estaba en automático, seguimos
@@ -867,7 +924,6 @@ namespace Windows
         private void button_reset_Click(object sender, EventArgs e)
         {
             bool estabaEnAutomatico = reloj.Enabled;
-            resolverAutomaticamente = false;
             reloj.Stop();
 
             DialogResult result = MessageBox.Show("Estás seguro de que quieres reiniciar la simulación? (Perderás todos los cambios aplicados)", "Reiniciar simulación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -881,42 +937,7 @@ namespace Windows
                 return;
             }
 
-            alertasZonaMostradas.Clear();
-            mensajeLlegadaMostrado = false;
-            stackVuelos.Clear();
-
-            llistaVuelos.RestartAll();
-            InicializarZonasRestringidas();
-            AplicarVectoringZonas();
-
-            int r = 0;
-            while (r < llistaVuelos.GetCount())
-            {
-                llistaVuelos.GetFlightPlan(r).ReiniciarRutaRecorrida();
-                r = r + 1;
-            }
-
-            int i = 0;
-            while (i < llistaVuelos.GetCount())
-            {
-                if (i < llistaPictures.Count)
-                {
-                    ColocarAvion(llistaPictures[i], llistaVuelos.GetFlightPlan(i));
-                }
-                i = i + 1;
-            }
-
-            button_auto.Text = "Automático";
-            button_auto.Enabled = true;
-            button_mover.Enabled = true;
-
-            Label_Conflicto.Text = "Simulación reiniciada. Pulsa \"Mover\" o \"Automático\".";
-            Label_Conflicto.ForeColor = Color.FromArgb(11, 25, 44);
-
-            conflictoRevisado = false;
-            pictureBox_espacioAereo.Invalidate();
-            RevisarConflictoInicial();
-            ActualizarPanelIzquierdo();
+            ReiniciarSimulacion();
         }
 
         // Guardar estado actual de la simulación en un fichero en cualquier momento de la simulación (última posición de los vuelos)
@@ -1204,15 +1225,19 @@ namespace Windows
         // Aplica el vectoring a los vuelos que interceptan una zona restringida
         private void AplicarVectoringZonas()
         {
+            AplicarVectoringZonas(llistaVuelos);
+        }
+        private void AplicarVectoringZonas(FlightPlanList lista)
+        {
             if (!vectoringActivo)
             {
                 return;
             }
 
             int i = 0;
-            while (i < llistaVuelos.GetCount())
+            while (i < lista.GetCount())
             {
-                FlightPlan plan = llistaVuelos.GetFlightPlan(i);
+                FlightPlan plan = lista.GetFlightPlan(i);
                 Position actual = plan.GetCurrentPosition();
                 Position objetivoActual = plan.GetFinalPosition();
                 Position destinoFinal = plan.GetDestinoFinalOriginal();
@@ -1268,8 +1293,72 @@ namespace Windows
             }
         }
 
+        private string ObtenerTextoConflictosZonas()
+        {
+            string texto = "";
+            List<string> yaIncluidos = new List<string>();
 
+            FlightPlanList copia = llistaVuelos.Clone();   // la simulación real no se toca
 
+            int ciclos = 0;
+            bool terminado = false;
+
+            while (!terminado && ciclos < 5000)
+            {
+                // Mismo criterio que RevisarIncursionesZonas: posición dentro del radio de una zona que afecta a su FL
+                int i = 0;
+                while (i < copia.GetCount())
+                {
+                    FlightPlan plan = copia.GetFlightPlan(i);
+                    Position pos = plan.GetCurrentPosition();
+
+                    int z = 0;
+                    while (z < zonasRestringidas.Count)
+                    {
+                        ZonaRestringida zona = zonasRestringidas[z];
+
+                        if (zona.AfectaFlightLevel(plan.GetFlightLevel()) && zona.ContienePunto(pos.GetX(), pos.GetY(), false))
+                        {
+                            string clave = plan.GetId() + "_" + zona.GetNombre();
+                            if (!yaIncluidos.Contains(clave))
+                            {
+                                yaIncluidos.Add(clave);
+                                texto += plan.GetId() + " y " + zona.GetNombre() + "\n";
+                            }
+                        }
+                        z = z + 1;
+                    }
+                    i = i + 1;
+                }
+
+                // Un ciclo, igual que en button_mover_Click
+                copia.Move(tiempoCiclo);
+
+                int k = 0;
+                while (k < copia.GetCount())
+                {
+                    copia.GetFlightPlan(k).ComprobarYActualizarVectoring();
+                    k = k + 1;
+                }
+
+                AplicarVectoringZonas(copia);
+
+                terminado = true;
+                int m = 0;
+                while (m < copia.GetCount())
+                {
+                    if (!copia.GetFlightPlan(m).HasArrived())
+                    {
+                        terminado = false;
+                    }
+                    m = m + 1;
+                }
+
+                ciclos = ciclos + 1;
+            }
+
+            return texto;
+        }
 
         // Revisa si algún vuelo ha entrado en una zona restringida y muestra un mensaje de alerta si es así
 
@@ -1383,10 +1472,163 @@ namespace Windows
                 }
             }
         }
-
         private void button_zonas_Click(object sender, EventArgs e)
         {
+            bool estabaEnAutomatico = reloj.Enabled;
+            reloj.Stop();
 
+            InfoZonasRestringidas form = new InfoZonasRestringidas(zonasRestringidas, maxX, maxY);
+            form.ShowDialog();
+
+            if (form.HayCambios())
+            {
+                ReiniciarSimulacion();
+            }
+            else if (estabaEnAutomatico)
+            {
+                reloj.Start();
+            }
+        }
+        private void pictureBox_espacioAereo_MouseClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left)
+            {
+                return;
+            }
+
+            // De píxeles de pantalla a coordenadas del espacio aéreo
+            double x = e.X / escala;
+            double y = e.Y / escala;
+
+            // Si hay zonas solapadas, se elige la de centro más cercano al clic
+            ZonaRestringida zonaClicada = null;
+            double mejorDistancia = double.MaxValue;
+
+            int z = 0;
+            while (z < zonasRestringidas.Count)
+            {
+                ZonaRestringida zona = zonasRestringidas[z];
+                if (zona.ContienePunto(x, y, false))
+                {
+                    double dx = x - zona.GetCentroX();
+                    double dy = y - zona.GetCentroY();
+                    double distancia = Math.Sqrt(dx * dx + dy * dy);
+                    if (distancia < mejorDistancia)
+                    {
+                        mejorDistancia = distancia;
+                        zonaClicada = zona;
+                    }
+                }
+                z = z + 1;
+            }
+
+            if (zonaClicada != null)
+            {
+                AbrirEditorZona(zonaClicada);
+            }
+        }
+
+        // Abre el editor. zonaOriginal == null -> crear zona nueva
+        private void AbrirEditorZona(ZonaRestringida zonaOriginal)
+        {
+            bool estabaEnAutomatico = reloj.Enabled;
+            reloj.Stop();
+
+            bool huboCambios = false;
+            InfoZonasRestringidasCambiar editor = new InfoZonasRestringidasCambiar(zonaOriginal, zonasRestringidas, maxX, maxY);   // o el nombre de tu form
+
+            if (editor.ShowDialog() == DialogResult.OK)
+            {
+                if (zonaOriginal == null)
+                {
+                    zonasRestringidas.Add(editor.GetZona());
+                }
+                else
+                {
+                    int indice = zonasRestringidas.IndexOf(zonaOriginal);
+
+                    if (editor.EliminarSolicitada())
+                    {
+                        zonasRestringidas.RemoveAt(indice);
+                    }
+                    else
+                    {
+                        zonasRestringidas[indice] = editor.GetZona();
+                    }
+                }
+                huboCambios = true;
+            }
+
+            if (huboCambios)
+            {
+                ReiniciarSimulacion();   // el reloj se queda parado, como al pulsar Reiniciar
+            }
+            else if (estabaEnAutomatico)
+            {
+                reloj.Start();
+            }
+        }
+        // Reinicia la simulación al estado inicial (sin pedir confirmación)
+        private void ReiniciarSimulacion()
+        {
+            reloj.Stop();
+            resolverAutomaticamente = false;
+
+            alertasZonaMostradas.Clear();
+            mensajeLlegadaMostrado = false;
+            stackVuelos.Clear();
+
+            llistaVuelos.RestartAll();
+            AplicarVectoringZonas();   // los desvíos se calculan desde cero con las zonas actuales
+
+            int r = 0;
+            while (r < llistaVuelos.GetCount())
+            {
+                llistaVuelos.GetFlightPlan(r).ReiniciarRutaRecorrida();
+                r = r + 1;
+            }
+
+            int i = 0;
+            while (i < llistaVuelos.GetCount())
+            {
+                if (i < llistaPictures.Count)
+                {
+                    ColocarAvion(llistaPictures[i], llistaVuelos.GetFlightPlan(i));
+                }
+                i = i + 1;
+            }
+
+            button_auto.Text = "Automático";
+            button_auto.Enabled = true;
+            button_mover.Enabled = true;
+
+            Label_Conflicto.Text = "Simulación reiniciada. Pulsa \"Mover\" o \"Automático\".";
+            Label_Conflicto.ForeColor = Color.FromArgb(11, 25, 44);
+
+            conflictoRevisado = false;
+            pictureBox_espacioAereo.Invalidate();
+            RevisarConflictoInicial();
+            ActualizarPanelIzquierdo();
+        }
+
+        private void compañíaBDToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GestiónCompañías form = new GestiónCompañías();
+            form.ShowDialog();
+        }
+
+        private void cambiarParámetrosToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Si solo se cambia tiempo de ciclo que no se haga reset, mirarlo!!!
+            DistanciaSeguridad form = new DistanciaSeguridad(distanciaSeguridad, tiempoCiclo);
+
+            if (form.ShowDialog() == DialogResult.OK)
+            {
+                MessageBox.Show("Se ha aplicado la distancia de seguridad y el tiempo de ciclo con éxito!", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.distanciaSeguridad = form.GetDistanciaSeguridad();
+                this.tiempoCiclo = form.GetTiempoCiclo();
+            }
+            ReiniciarSimulacion();
         }
     }
 }

@@ -11,9 +11,9 @@ using System.Windows.Forms;
 
 namespace Windows
 {
-    public partial class GestiónCompañíasForm : Form
+    public partial class GestiónCompañías : Form
     {
-        public GestiónCompañíasForm()
+        public GestiónCompañías()
         {
             InitializeComponent();
             MostrarTodasLasCompañias();

@@ -8,7 +8,6 @@ namespace Windows
 {
     public partial class DatosCompañias : Form
     {
-        private Estilo estilo = new Estilo();
         private FlightPlanList listaVuelos;
         public bool CambioGuardado;
 
@@ -24,8 +23,6 @@ namespace Windows
             dataGridView_compañias.AutoSizeColumnsMode =DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView_compañias.SelectionMode =DataGridViewSelectionMode.FullRowSelect;
             dataGridView_compañias.MultiSelect = false;
-
-            button_añadir.Click += button_añadir_Click;
             dataGridView_compañias.CellContentClick -= dataGridView_compañias_CellClick;
             dataGridView_compañias.CellClick +=dataGridView_compañias_CellClick;
 
@@ -73,59 +70,6 @@ namespace Windows
             }
         }
 
-        private void button_añadir_Click(object sender, EventArgs e)
-        {
-            InfoCompañiaCambiar icc =new InfoCompañiaCambiar();
-
-            if (icc.ShowDialog() != DialogResult.OK)
-                return;
-
-            (string nombre, string telefono, string correo) =icc.GetInfo();
-
-            nombre = (nombre ?? "").Trim();
-            telefono = (telefono ?? "").Trim();
-            correo = (correo ?? "").Trim();
-
-            if (nombre == "")
-            {
-                MessageBox.Show("El nombre de la compañía es obligatorio.","Datos incompletos",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-
-                return;
-            }
-
-            GestionCompañias gestion = new GestionCompañias();
-
-            if (!gestion.Iniciar())
-            {
-                MessageBox.Show("No se ha podido abrir la base de datos de compañías.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-
-                return;
-            }
-
-            try
-            {
-                int resultado = gestion.RegistrarCompañia(nombre,telefono,correo,"");
-
-                if (resultado == 0)
-                {
-                    MessageBox.Show("La compañía se ha añadido correctamente.","Compañía añadida",MessageBoxButtons.OK,MessageBoxIcon.Information);
-
-                    CargarCompañias();
-                }
-                else if (resultado == -1)
-                {
-                    MessageBox.Show("Ya existe una compañía con ese nombre.","Compañía duplicada",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-                }
-                else
-                {
-                    MessageBox.Show("No se ha podido añadir la compañía.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-                }
-            }
-            finally
-            {
-                gestion.Cerrar();
-            }
-        }
         private void dataGridView_compañias_CellClick(object sender,DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0)
@@ -166,13 +110,6 @@ namespace Windows
             }
 
             CargarCompañias();
-        }
-
-        private void DatosCompañias_Paint(
-            object sender,
-            PaintEventArgs e)
-        {
-            estilo.PintarFondo(e.Graphics, this.ClientRectangle);
         }
     }
 }

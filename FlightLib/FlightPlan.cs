@@ -654,6 +654,5 @@ namespace FlightLib
                 rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY(), posicion.GetZ()));
             }
         }
-
     }
 }

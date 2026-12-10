@@ -1,6 +1,6 @@
 ﻿namespace Windows
 {
-    partial class GestiónCompañíasForm
+    partial class GestiónCompañías
     {
         /// <summary>
         /// Required designer variable.
