@@ -65,15 +65,15 @@
             this.cambiarParámetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_central = new System.Windows.Forms.Panel();
-            this.panel_derecho = new System.Windows.Forms.Panel();
-            this.button_zonas = new System.Windows.Forms.Button();
+            this.button_lento = new System.Windows.Forms.Button();
+            this.button_rapido = new System.Windows.Forms.Button();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
             this.button_deshacer = new System.Windows.Forms.Button();
-            this.button_rapido = new System.Windows.Forms.Button();
-            this.button_lento = new System.Windows.Forms.Button();
+            this.panel_derecho = new System.Windows.Forms.Panel();
             this.label5 = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
+            this.button_zonas = new System.Windows.Forms.Button();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -85,8 +85,8 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).BeginInit();
             this.menuStrip1.SuspendLayout();
             this.panel_central.SuspendLayout();
-            this.panel_derecho.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
+            this.panel_derecho.SuspendLayout();
             this.SuspendLayout();
             // 
             // button_mover
@@ -547,42 +547,39 @@
             this.panel_central.Size = new System.Drawing.Size(582, 689);
             this.panel_central.TabIndex = 1;
             // 
-            // panel_derecho
+            // button_lento
             // 
-            this.panel_derecho.Controls.Add(this.label5);
-            this.panel_derecho.Controls.Add(this.label6);
-            this.panel_derecho.Controls.Add(this.label7);
-            this.panel_derecho.Controls.Add(this.button_zonas);
-            this.panel_derecho.Controls.Add(this.button_exportarCambios);
-            this.panel_derecho.Controls.Add(this.button_compañias);
-            this.panel_derecho.Controls.Add(this.label3);
-            this.panel_derecho.Controls.Add(this.label2);
-            this.panel_derecho.Controls.Add(this.label1);
-            this.panel_derecho.Controls.Add(this.button_volver);
-            this.panel_derecho.Controls.Add(this.Label_Clue);
-            this.panel_derecho.Controls.Add(this.button_estadoActual);
-            this.panel_derecho.Controls.Add(this.button_reset);
-            this.panel_derecho.Controls.Add(this.button_datos);
-            this.panel_derecho.Controls.Add(this.button_conflicto);
-            this.panel_derecho.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel_derecho.Location = new System.Drawing.Point(888, 2);
-            this.panel_derecho.Margin = new System.Windows.Forms.Padding(2);
-            this.panel_derecho.Name = "panel_derecho";
-            this.panel_derecho.Size = new System.Drawing.Size(296, 689);
-            this.panel_derecho.TabIndex = 2;
+            this.button_lento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_lento.AutoSize = true;
+            this.button_lento.BackColor = System.Drawing.Color.Transparent;
+            this.button_lento.BackgroundImage = global::Windows.Properties.Resources.lento;
+            this.button_lento.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.button_lento.FlatAppearance.BorderSize = 0;
+            this.button_lento.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.button_lento.Location = new System.Drawing.Point(454, 20);
+            this.button_lento.Margin = new System.Windows.Forms.Padding(2);
+            this.button_lento.Name = "button_lento";
+            this.button_lento.Size = new System.Drawing.Size(31, 27);
+            this.button_lento.TabIndex = 21;
+            this.button_lento.UseVisualStyleBackColor = false;
+            this.button_lento.Click += new System.EventHandler(this.button_lento_Click);
             // 
-            // button_zonas
+            // button_rapido
             // 
-            this.button_zonas.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_zonas.BackColor = System.Drawing.Color.IndianRed;
-            this.button_zonas.Location = new System.Drawing.Point(33, 445);
-            this.button_zonas.Margin = new System.Windows.Forms.Padding(2);
-            this.button_zonas.Name = "button_zonas";
-            this.button_zonas.Size = new System.Drawing.Size(232, 40);
-            this.button_zonas.TabIndex = 19;
-            this.button_zonas.Text = "Zonas restringidas";
-            this.button_zonas.UseVisualStyleBackColor = false;
-            this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
+            this.button_rapido.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_rapido.AutoSize = true;
+            this.button_rapido.BackColor = System.Drawing.Color.Transparent;
+            this.button_rapido.BackgroundImage = global::Windows.Properties.Resources.rápido;
+            this.button_rapido.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.button_rapido.FlatAppearance.BorderSize = 0;
+            this.button_rapido.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.button_rapido.Location = new System.Drawing.Point(538, 20);
+            this.button_rapido.Margin = new System.Windows.Forms.Padding(2);
+            this.button_rapido.Name = "button_rapido";
+            this.button_rapido.Size = new System.Drawing.Size(31, 27);
+            this.button_rapido.TabIndex = 20;
+            this.button_rapido.UseVisualStyleBackColor = false;
+            this.button_rapido.Click += new System.EventHandler(this.button_rapido_Click);
             // 
             // pictureBox_espacioAereo
             // 
@@ -617,39 +614,29 @@
             this.button_deshacer.UseVisualStyleBackColor = false;
             this.button_deshacer.Click += new System.EventHandler(this.button_deshacer_Click);
             // 
-            // button_rapido
+            // panel_derecho
             // 
-            this.button_rapido.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_rapido.AutoSize = true;
-            this.button_rapido.BackColor = System.Drawing.Color.Transparent;
-            this.button_rapido.BackgroundImage = global::Windows.Properties.Resources.rápido;
-            this.button_rapido.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_rapido.FlatAppearance.BorderSize = 0;
-            this.button_rapido.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_rapido.Location = new System.Drawing.Point(538, 20);
-            this.button_rapido.Margin = new System.Windows.Forms.Padding(2);
-            this.button_rapido.Name = "button_rapido";
-            this.button_rapido.Size = new System.Drawing.Size(31, 27);
-            this.button_rapido.TabIndex = 20;
-            this.button_rapido.UseVisualStyleBackColor = false;
-            this.button_rapido.Click += new System.EventHandler(this.button_rapido_Click);
-            // 
-            // button_lento
-            // 
-            this.button_lento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_lento.AutoSize = true;
-            this.button_lento.BackColor = System.Drawing.Color.Transparent;
-            this.button_lento.BackgroundImage = global::Windows.Properties.Resources.lento;
-            this.button_lento.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_lento.FlatAppearance.BorderSize = 0;
-            this.button_lento.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_lento.Location = new System.Drawing.Point(454, 20);
-            this.button_lento.Margin = new System.Windows.Forms.Padding(2);
-            this.button_lento.Name = "button_lento";
-            this.button_lento.Size = new System.Drawing.Size(31, 27);
-            this.button_lento.TabIndex = 21;
-            this.button_lento.UseVisualStyleBackColor = false;
-            this.button_lento.Click += new System.EventHandler(this.button_lento_Click);
+            this.panel_derecho.Controls.Add(this.label5);
+            this.panel_derecho.Controls.Add(this.label6);
+            this.panel_derecho.Controls.Add(this.label7);
+            this.panel_derecho.Controls.Add(this.button_zonas);
+            this.panel_derecho.Controls.Add(this.button_exportarCambios);
+            this.panel_derecho.Controls.Add(this.button_compañias);
+            this.panel_derecho.Controls.Add(this.label3);
+            this.panel_derecho.Controls.Add(this.label2);
+            this.panel_derecho.Controls.Add(this.label1);
+            this.panel_derecho.Controls.Add(this.button_volver);
+            this.panel_derecho.Controls.Add(this.Label_Clue);
+            this.panel_derecho.Controls.Add(this.button_estadoActual);
+            this.panel_derecho.Controls.Add(this.button_reset);
+            this.panel_derecho.Controls.Add(this.button_datos);
+            this.panel_derecho.Controls.Add(this.button_conflicto);
+            this.panel_derecho.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel_derecho.Location = new System.Drawing.Point(888, 2);
+            this.panel_derecho.Margin = new System.Windows.Forms.Padding(2);
+            this.panel_derecho.Name = "panel_derecho";
+            this.panel_derecho.Size = new System.Drawing.Size(296, 689);
+            this.panel_derecho.TabIndex = 2;
             // 
             // label5
             // 
@@ -692,6 +679,19 @@
             this.label7.Text = "Cambiar valores de las zonas restringidas:";
             this.label7.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
+            // button_zonas
+            // 
+            this.button_zonas.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_zonas.BackColor = System.Drawing.Color.IndianRed;
+            this.button_zonas.Location = new System.Drawing.Point(33, 445);
+            this.button_zonas.Margin = new System.Windows.Forms.Padding(2);
+            this.button_zonas.Name = "button_zonas";
+            this.button_zonas.Size = new System.Drawing.Size(232, 40);
+            this.button_zonas.TabIndex = 19;
+            this.button_zonas.Text = "Zonas restringidas";
+            this.button_zonas.UseVisualStyleBackColor = false;
+            this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
+            // 
             // Simulador
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -723,8 +723,8 @@
             this.menuStrip1.PerformLayout();
             this.panel_central.ResumeLayout(false);
             this.panel_central.PerformLayout();
-            this.panel_derecho.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).EndInit();
+            this.panel_derecho.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
