@@ -237,6 +237,7 @@
     <Content Include="fichero vuelos prueba.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\Deshacer.png" />
     <None Include="Resources\FondoSimulador1.png" />
     <EmbeddedResource Include="Resources\avion.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
