@@ -87,6 +87,7 @@ namespace FlightLib
                 actual.SetCurrentPosition(new Position(guardado.GetCurrentPosition().GetX(),guardado.GetCurrentPosition().GetY(), guardado.GetCurrentPosition().GetZ()));
                 actual.SetVelocidad(guardado.GetVelocidad());
                 actual.RestaurarRutaRecorrida(guardado.GetRutaRecorrida());
+                actual.RestaurarVectoringDe(guardado);
             }
         }
         // Elimina todos los vuelos de la lista

@@ -163,9 +163,89 @@ namespace FlightLib
 
             return false;
         }
+        // Waypoint como esquina entre la tangente desde el origen y la tangente desde el destino a un círculo de seguridad.
+        // Devuelve null si no se puede (origen o destino casi dentro del círculo) y se usa el cálculo antiguo.
+        private Position CalcularPuntoPorTangentes(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> zonas, double margenAdicional)
+        {
+            double R = GetRadioEfectivo() + margenAdicional + 3.0;
 
+            double d1 = DistanciaEntre(origenX, origenY, centroX, centroY);
+            double d2 = DistanciaEntre(destinoX, destinoY, centroX, centroY);
+
+            if (d1 <= R + 0.5 || d2 <= R + 0.5)
+            {
+                return null;
+            }
+
+            double u1x = (centroX - origenX) / d1;
+            double u1y = (centroY - origenY) / d1;
+            double u2x = (centroX - destinoX) / d2;
+            double u2y = (centroY - destinoY) / d2;
+            double a1 = Math.Asin(R / d1);
+            double a2 = Math.Asin(R / d2);
+
+            Position mejor = null;
+            bool mejorValido = false;
+            double mejorLongitud = double.MaxValue;
+
+            int lado = 1;
+            while (lado >= -1)
+            {
+                double dir1x, dir1y, dir2x, dir2y;
+                Rotar(u1x, u1y, lado * a1, out dir1x, out dir1y);
+                Rotar(u2x, u2y, -lado * a2, out dir2x, out dir2y);
+
+                // Intersección de las dos rectas: origen + t*dir1 = destino + s*dir2
+                double cruce = dir1x * dir2y - dir1y * dir2x;
+                if (Math.Abs(cruce) > 0.000000001)
+                {
+                    double wx = destinoX - origenX;
+                    double wy = destinoY - origenY;
+                    double t = (wx * dir2y - wy * dir2x) / cruce;
+                    double s = (wx * dir1y - wy * dir1x) / cruce;
+
+                    if (t > 0 && s > 0)
+                    {
+                        double px = origenX + t * dir1x;
+                        double py = origenY + t * dir1y;
+
+                        bool valido = RutaValida(origenX, origenY, px, py, destinoX, destinoY, zonas, margenAdicional);
+                        double longitud = DistanciaEntre(origenX, origenY, px, py) + DistanciaEntre(px, py, destinoX, destinoY);
+
+                        if (mejor == null || (valido && !mejorValido) || (valido == mejorValido && longitud < mejorLongitud))
+                        {
+                            mejor = new Position(px, py);
+                            mejorValido = valido;
+                            mejorLongitud = longitud;
+                        }
+                    }
+                }
+                lado = lado - 2;
+            }
+
+            return mejor;
+        }
+
+        private void Rotar(double x, double y, double angulo, out double rx, out double ry)
+        {
+            double c = Math.Cos(angulo);
+            double s = Math.Sin(angulo);
+            rx = x * c - y * s;
+            ry = x * s + y * c;
+        }
+
+        private double DistanciaEntre(double x1, double y1, double x2, double y2)
+        {
+            return Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+        }
         public Position CalcularPuntoVectoring(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> todasLasZonas, double margenAdicional)
         {
+            Position porTangentes = CalcularPuntoPorTangentes(origenX, origenY, destinoX, destinoY, todasLasZonas, margenAdicional);
+            if (porTangentes != null)
+            {
+                return porTangentes;
+            }
+            // ... el resto del método tal como lo tienes (queda como respaldo)
             // Calcular el vector de dirección del segmento
             double dirX = destinoX - origenX;
             double dirY = destinoY - origenY;

@@ -654,5 +654,20 @@ namespace FlightLib
                 rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY(), posicion.GetZ()));
             }
         }
+        // Restaura el estado del desvío (waypoint) a partir de una copia guardada
+        public void RestaurarVectoringDe(FlightPlan guardado)
+        {
+            this.tieneWaypoint = guardado.tieneWaypoint;
+            this.finalPosition = new Position(guardado.finalPosition.GetX(), guardado.finalPosition.GetY(), guardado.finalPosition.GetZ());
+
+            if (guardado.destinoFinalOriginal != null)
+            {
+                this.destinoFinalOriginal = new Position(guardado.destinoFinalOriginal.GetX(), guardado.destinoFinalOriginal.GetY(), guardado.destinoFinalOriginal.GetZ());
+            }
+            else
+            {
+                this.destinoFinalOriginal = null;
+            }
+        }
     }
 }
