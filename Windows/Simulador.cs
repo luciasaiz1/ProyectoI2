@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Drawing.Text;
 using System.IO;
 using System.Windows.Forms;
+using Windows.Properties;
 
 namespace Windows
 {
@@ -36,6 +37,7 @@ namespace Windows
         private List<string> vuelosDentroDeZona = new List<string>();
         private string usuarioActual;
         private List<string> avisosNoResolubles = new List<string>();
+        private bool simulacionActiva = false;
 
         //CONSTRUCTOR
         public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo, string usuario)
@@ -55,6 +57,7 @@ namespace Windows
             this.stackVuelos.Clear();
             this.llistaVuelos.RestartAll();
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
+            button_auto.BackgroundImage = Properties.Resources.play;
 
             AplicarVectoringZonas();
 
@@ -65,6 +68,8 @@ namespace Windows
                 r = r + 1;
             }
 
+            vuelosDentroDeZona.Clear();
+            alertasZonaMostradas.Clear();
             CalcularLimitesMundo();
             CalcularEscala();
             MostrarAvionesIniciales();
@@ -439,8 +444,8 @@ namespace Windows
         // Cambia el label de conflicto según la distancia mínima entre vuelos y si hay conflicto o no
         private void DistanciasLabel()
         {
-            bool hayConflictoGeneral = false;
             double minDistanciaGlobal = double.MaxValue;
+            List<string> listaConflictos = new List<string>();
 
             for (int i = 0; i < llistaVuelos.GetCount(); i++)
             {
@@ -456,9 +461,18 @@ namespace Windows
                     // Usamos Conflicto() en lugar de la matriz con tiempoCiclo
                     if (p1.Conflicto(p2, DistanciaSeguridadFisica()))
                     {
-                        hayConflictoGeneral = true;
+                        listaConflictos.Add(p1.GetId() + " -> " + p2.GetId());
                     }
                 }
+            }
+
+            if (listaConflictos.Count > 0)
+            {
+                label_conflictos.Text = "Conflictos: " + string.Join(", ", listaConflictos);
+            }
+            else
+            {
+                label_conflictos.Text = "No hay conflictos";
             }
         }
 
@@ -489,7 +503,7 @@ namespace Windows
             // MIS DATOS
             label_datos.Text =
                 "Usuario: " + usuarioActual + "\r\n" +
-                "Tiempo de ciclo: " + tiempoCiclo + " min\r\n" +
+                "Tiempo de ciclo: " + Math.Round(tiempoCiclo, 2) + " min\r\n" +
                 "Distancia de seguridad: " + distanciaSeguridad + " NM";
 
 
@@ -816,7 +830,7 @@ namespace Windows
             reloj.Stop();
             button_mover_Click(sender, e);
 
-            if (button_auto.Text == "Parar" && button_auto.Enabled)
+            if (simulacionActiva && button_auto.Enabled)
             {
                 reloj.Start();
             }
@@ -825,17 +839,24 @@ namespace Windows
         // Mueve los aviones automáticamente cada tiempo de ciclo
         private void button_auto_Click(object sender, EventArgs e)
         {
-            if (button_auto.Text == "Automático")
+            if (!simulacionActiva)
             {
-                RevisarConflictoInicial(); // Comprobamos si hay conflicto antes de mover los aviones
-                button_auto.Text = "Parar";
+                simulacionActiva = true;
+                button_auto.BackgroundImage = Properties.Resources.pausa;
                 button_mover.Enabled = false;
-                reloj.Interval = 100;
-                reloj.Start();
+
+                RevisarConflictoInicial(); 
+
+                if (simulacionActiva)
+                {
+                    reloj.Interval = 100;
+                    reloj.Start();
+                }
             }
             else
             {
-                button_auto.Text = "Automático";
+                simulacionActiva = false;
+                button_auto.BackgroundImage = Properties.Resources.play;
                 button_mover.Enabled = true;
                 reloj.Stop();
             }
@@ -857,7 +878,7 @@ namespace Windows
             }
 
             button_auto.Enabled = true;
-            button_auto.Text = "Automático";
+            button_auto.BackgroundImage = Properties.Resources.play;
             button_mover.Enabled = true;
 
             DistanciasLabel();
@@ -1367,6 +1388,13 @@ namespace Windows
 
         private void RevisarIncursionesZonas()
         {
+            if (zonasRestringidas == null || zonasRestringidas.Count == 0)
+            {
+                vuelosDentroDeZona.Clear();
+                alertasZonaMostradas.Clear();
+                return;
+            }
+
             int i = 0;
             while (i < llistaVuelos.GetCount())
             {
@@ -1379,7 +1407,8 @@ namespace Windows
                     ZonaRestringida zona = zonasRestringidas[z];
                     string clave = plan.GetId() + "_" + zona.GetNombre();
 
-                    bool dentro = zona.AfectaFlightLevel(plan.GetFlightLevel()) && zona.ContienePunto(actual.GetX(), actual.GetY(), false);
+                    bool afectaNivel = zona.AfectaFlightLevel(plan.GetFlightLevel());
+                    bool dentro = afectaNivel && zona.ContienePunto(actual.GetX(), actual.GetY(), false);
                     bool estabaDentro = vuelosDentroDeZona.Contains(clave);
 
                     // ¿Ha atravesado la zona entre el ciclo anterior y este sin quedar dentro al final?
@@ -1611,7 +1640,7 @@ namespace Windows
                 i = i + 1;
             }
 
-            button_auto.Text = "Automático";
+            button_auto.BackgroundImage = Properties.Resources.play;
             button_auto.Enabled = true;
             button_mover.Enabled = true;
 
@@ -1620,6 +1649,8 @@ namespace Windows
             RevisarConflictoInicial();
             ActualizarPanelIzquierdo();
             avisosNoResolubles.Clear();
+            vuelosDentroDeZona.Clear();
+            alertasZonaMostradas.Clear();
         }
 
         private void compañíaBDToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1679,6 +1710,22 @@ namespace Windows
                     z = z + 1;
                 }
                 i = i + 1;
+            }
+        }
+
+        private void button_rapido_Click(object sender, EventArgs e)
+        {
+            if (tiempoCiclo < 60 && tiempoCiclo*1.5 < 60)
+            {
+                tiempoCiclo = tiempoCiclo * 1.5;
+            }
+        }
+
+        private void button_lento_Click(object sender, EventArgs e)
+        {
+            if (tiempoCiclo > 0.5 && tiempoCiclo / 1.5 > 0.5)
+            {
+                tiempoCiclo = tiempoCiclo / 1.5;
             }
         }
     }
