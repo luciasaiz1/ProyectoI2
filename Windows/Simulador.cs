@@ -56,9 +56,6 @@ namespace Windows
             this.llistaVuelos.RestartAll();
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
 
-
-            Label_Info.Text = "Distancia de seguridad: " + this.distanciaSeguridad + " NM | Tiempo de ciclo: " + this.tiempoCiclo + " min";
-
             AplicarVectoringZonas();
 
             int r = 0;
@@ -463,27 +460,6 @@ namespace Windows
                     }
                 }
             }
-
-
-
-            if (hayConflictoGeneral)
-            {
-                Label_Conflicto.Text = "¡CONFLICTO! Distancia mínima: " + minDistanciaGlobal.ToString("F2") + " NM";
-                Label_Conflicto.ForeColor = Color.Red;
-            }
-            else
-            {
-                if (llistaVuelos.GetCount() > 1)
-                {
-                    Label_Conflicto.Text = "Sin conflicto. Distancia mínima: " + minDistanciaGlobal.ToString("F2") + " NM";
-
-                }
-                else
-                {
-                    Label_Conflicto.Text = "Simulación activa (1 solo vuelo)";
-                }
-                Label_Conflicto.ForeColor = Color.Green;
-            }
         }
 
         // Actualiza la tabla con los datos actuales de todos los vuelos
@@ -535,13 +511,6 @@ namespace Windows
                     }
                 }
             }
-
-            if (!hayConflictos)
-            {
-                textoConflictos = "No hay conflictos actualmente.";
-            }
-
-            label_conflictos.Text = textoConflictos;
 
 
             // ZONAS RESTRINGIDAS
@@ -1645,9 +1614,6 @@ namespace Windows
             button_auto.Text = "Automático";
             button_auto.Enabled = true;
             button_mover.Enabled = true;
-
-            Label_Conflicto.Text = "Simulación reiniciada. Pulsa \"Mover\" o \"Automático\".";
-            Label_Conflicto.ForeColor = Color.FromArgb(11, 25, 44);
 
             conflictoRevisado = false;
             pictureBox_espacioAereo.Invalidate();
