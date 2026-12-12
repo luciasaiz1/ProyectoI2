@@ -48,6 +48,11 @@ namespace FlightLib
             return z / 100.0;
         }
 
+        public void SetFlightLevel(double nuevoFL)
+        {
+            this.z = nuevoFL * 100.0;
+        }
+
         public double DiferenciaVertical(Position b)
         {
             return Math.Abs(z - b.z);

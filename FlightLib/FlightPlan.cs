@@ -97,6 +97,10 @@ namespace FlightLib
         {
             return this.currentPosition.GetFlightLevel();
         }
+        public void SetFlightLevel(double nuevoFL)
+        {
+            this.currentPosition.SetFlightLevel(nuevoFL);
+        }
 
         public double GetZ()
         {

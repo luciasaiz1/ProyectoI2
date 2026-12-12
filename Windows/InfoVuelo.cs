@@ -27,6 +27,7 @@ namespace Windows
             Position actual = plan.GetCurrentPosition();
             label_id.Text = plan.GetId();
             label_compania.Text = plan.GetCompany();
+            textBox_FL.Text = plan.GetFlightLevel().ToString();
             double fl = plan.GetFlightLevel();
 
             numericUpDown_velocidad.DecimalPlaces = 2;
@@ -49,7 +50,6 @@ namespace Windows
             label_origen.Text = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             label_destino.Text = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
             label_actual.Text = actual.GetX().ToString("F2") + " , " + actual.GetY().ToString("F2");
-            label_FL.Text = "FL" + ((int)fl).ToString("D3");
 
             if (plan.HasArrived())
             {
@@ -128,6 +128,33 @@ namespace Windows
             c.ShowDialog();
 
             label_compania.Text = plan.GetCompany();
+        }
+
+        private void button_aplicarFL_Click(object sender, EventArgs e)
+        {
+            if (double.TryParse(numericUpDown_velocidad.Text, out double nuevaVel) && nuevaVel >= 0)
+            {
+                plan.SetVelocidad(nuevaVel);
+            }
+            else
+            {
+                MessageBox.Show("Introduce una velocidad válida.");
+                return;
+            }
+
+            // Validación y cambio del Flight Level (rango 0 a 600 según tu vista vertical)
+            if (double.TryParse(textBox_FL.Text, out double nuevoFL) && nuevoFL >= 0 && nuevoFL <= 600)
+            {
+                plan.SetFlightLevel(nuevoFL);
+            }
+            else
+            {
+                MessageBox.Show("Introduce un Flight Level válido (entre 0 y 600).");
+                return;
+            }
+
+            this.DialogResult = DialogResult.OK;
+            this.Close();
         }
     }
 }

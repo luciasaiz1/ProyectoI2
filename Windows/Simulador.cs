@@ -104,8 +104,12 @@ namespace Windows
 
             InfoVuelo info = new InfoVuelo(avioSeleccionat);
             double velPrevia = avioSeleccionat.GetVelocidad();
+            double flPrevio = avioSeleccionat.GetFlightLevel(); // <-- Guardamos el FL anterior
+
             if (info.ShowDialog() == DialogResult.OK)
             {
+                bool huboCambios = false;
+
                 if (avioSeleccionat.GetVelocidad() != velPrevia)
                 {
                     string tel = llistaVuelos.GetTelefonoCompañia(avioSeleccionat.GetCompany());
@@ -118,11 +122,29 @@ namespace Windows
                         " | Velocidad anterior: " + velPrevia.ToString("F2") +
                         " -> Nueva velocidad: " + avioSeleccionat.GetVelocidad().ToString("F2")
                     );
+                    huboCambios = true;
                 }
-                conflictoRevisado = true;
-                ComprobarNuevasVelocidades();
-            }
 
+                if (avioSeleccionat.GetFlightLevel() != flPrevio)
+                {
+                    // Recolocamos el avión en pantalla (fundamental en vista vertical)
+                    ColocarAvion(picClicada, avioSeleccionat);
+                    huboCambios = true;
+                }
+
+                if (huboCambios)
+                {
+                    conflictoRevisado = true;
+                    ActualizarPanelIzquierdo(); // Actualiza la tabla con el nuevo FL y velocidad
+                    DistanciasLabel();          // Recalcula si el cambio de FL ha resuelto o creado conflictos
+                    pictureBox_espacioAereo.Invalidate(); // Redibuja colores de círculos y etiquetas FL
+                    ComprobarNuevasVelocidades();
+                }
+                else if (estabaEnAutomatico)
+                {
+                    reloj.Start();
+                }
+            }
             else if (estabaEnAutomatico)
             {
                 reloj.Start();
