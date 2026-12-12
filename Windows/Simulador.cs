@@ -38,11 +38,20 @@ namespace Windows
         private string usuarioActual;
         private List<string> avisosNoResolubles = new List<string>();
         private bool simulacionActiva = false;
+        private bool vistaVertical = false;
+        private Image imagenAvionLateral;
+
+        private Image imagenFondoHorizontal;
+        private Image imagenFondoVertical;
+        private Image fondoFondoHorizontal;
 
         //CONSTRUCTOR
         public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo, string usuario)
         {
             InitializeComponent();
+            imagenFondoHorizontal = pictureBox_espacioAereo.Image;
+            imagenFondoVertical = Properties.Resources.fondo_vertical;
+            fondoFondoHorizontal = pictureBox_espacioAereo.BackgroundImage;
             pictureBox_espacioAereo.MouseClick += pictureBox_espacioAereo_MouseClick;
 
             dataGridView_vuelos.Columns.Add("col_id", "Vuelo");
@@ -57,6 +66,7 @@ namespace Windows
             this.stackVuelos.Clear();
             this.llistaVuelos.RestartAll();
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
+            imagenAvionLateral = new Bitmap(Properties.Resources.avion_lateral);
             button_auto.BackgroundImage = Properties.Resources.play;
 
             AplicarVectoringZonas();
@@ -159,6 +169,31 @@ namespace Windows
             return (float)(coordenada * escala); // Devuelve la posición en pixeles funcionando como parámetro
         }
         // Convierte el tamaño visual del avión a las unidades físicas del escenario.
+
+        private float pixelXVertical(double x)
+        {
+            return pixelPantalla(x);
+        }
+
+        // Convierte el Flight Level a una coordenada vertical de pantalla
+        private float pixelFLVertical(double flightLevel)
+        {
+            float margen = 35;
+            float alto = pictureBox_espacioAereo.ClientSize.Height - margen * 2;
+
+            if (flightLevel < 0)
+            {
+                flightLevel = 0;
+            }
+
+            if (flightLevel > 600)
+            {
+                flightLevel = 600;
+            }
+
+            return pictureBox_espacioAereo.ClientSize.Height - margen -
+                   (float)(flightLevel / 600.0) * alto;
+        }
         private double TamañoAvionEnNM()
         {
             return TAM_AVION / escala;
@@ -199,10 +234,37 @@ namespace Windows
 
             return resultado;
         }
-        // Coloca el avión en la posición actual del vuelo
+        // Coloca el avión según la perspectiva seleccionada
         private void ColocarAvion(PictureBox pic, FlightPlan plan)
         {
             Position pos = plan.GetCurrentPosition();
+
+            // Eliminamos la imagen anterior
+            if (pic.Image != null)
+            {
+                pic.Image.Dispose();
+            }
+
+            // VISTA VERTICAL
+            if (vistaVertical)
+            {
+                
+                pic.Size = new Size(TAM_AVION+6, TAM_AVION+6);
+
+
+                pic.Image = new Bitmap(imagenAvionLateral);
+
+                int x = (int)pixelXVertical(pos.GetX()) - pic.Width / 2;
+                int y = (int)pixelFLVertical(plan.GetFlightLevel()) - pic.Height / 2;
+
+                pic.Location = new Point(x, y);
+
+                return;
+            }
+
+            // VISTA HORIZONTAL ORIGINAL
+            pic.Size = new Size(TAM_AVION, TAM_AVION);
+
             Position destino = plan.GetFinalPosition();
 
             double dx = destino.GetX() - pos.GetX();
@@ -212,17 +274,12 @@ namespace Windows
 
             Bitmap imagenRotada = RotarImagen(imagenAvionOriginal, angulo);
 
-            if (pic.Image != null)
-            {
-                pic.Image.Dispose();
-            }
-
             pic.Image = imagenRotada;
 
-            int x = (int)pixelPantalla(pos.GetX()) - pic.Width / 2;
-            int y = (int)pixelPantalla(pos.GetY()) - pic.Height / 2;
+            int xHorizontal = (int)pixelPantalla(pos.GetX()) - pic.Width / 2;
+            int yHorizontal = (int)pixelPantalla(pos.GetY()) - pic.Height / 2;
 
-            pic.Location = new Point(x, y);
+            pic.Location = new Point(xHorizontal, yHorizontal);
         }
         // Dibuja la trayectoria de un vuelo en el espacio aéreo
         private void Trajectories(FlightPlan plan, Graphics g)
@@ -276,9 +333,309 @@ namespace Windows
                 }
             }
         }
+
+        // Determina el color del estado de un avión en la vista vertical
+        private Color ColorEstadoVertical(FlightPlan plan)
+        {
+            bool problemas = EstaDentroDeZona(plan);
+            bool proximidadHorizontal = false;
+
+            for (int i = 0; i < llistaVuelos.GetCount(); i++)
+            {
+                FlightPlan otro = llistaVuelos.GetFlightPlan(i);
+
+                if (plan != otro &&
+                    plan.Distance(otro) < DistanciaSeguridadFisica())
+                {
+                    proximidadHorizontal = true;
+
+                    if (plan.Conflicto(otro, DistanciaSeguridadFisica()))
+                    {
+                        problemas = true;
+                    }
+                }
+            }
+
+            if (problemas)
+            {
+                return Color.Red;
+            }
+
+            if (proximidadHorizontal)
+            {
+                return Color.Yellow;
+            }
+
+            return Color.LimeGreen;
+        }
+
+        // Dibuja el espacio aéreo desde una perspectiva lateral X-FL
+        private void DibujarVistaVertical(Graphics g)
+        {
+            float ancho = pictureBox_espacioAereo.ClientSize.Width;
+            float alto = pictureBox_espacioAereo.ClientSize.Height;
+
+            float margen = 35;
+
+            // 1. DIBUJAR LOS NIVELES DE VUELO
+            for (int fl = 0; fl <= 600; fl += 100)
+            {
+                float y = pixelFLVertical(fl);
+
+                using (Pen lapiz = new Pen(Color.FromArgb(100, 180, 210, 230), 1))
+                {
+                    lapiz.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    g.DrawLine(lapiz, 0, y, pixelPantalla(maxX), y);
+                }
+
+                string textoFL = "FL" + fl.ToString("D3");
+
+                g.DrawString(
+                    textoFL,
+                    this.Font,
+                    Brushes.White,
+                    3,
+                    y - 9
+                );
+            }
+
+            // 2. DIBUJAR REFERENCIAS DEL EJE X (alineadas con la vista horizontal)
+            float xMaxPantalla = pixelPantalla(maxX);
+
+            for (int i = 0; i <= 4; i++)
+            {
+                double valorX = maxX * i / 4.0;
+                float x = pixelPantalla(valorX);
+
+                using (Pen lapiz = new Pen(Color.FromArgb(60, 180, 210, 230), 1))
+                {
+                    lapiz.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    g.DrawLine(lapiz, x, margen, x, alto - margen);
+                }
+
+                string textoX = "X " + valorX.ToString("F0");
+
+                // Evita que la etiqueta del borde izquierdo (0) o derecho (maxX) se corte fuera de pantalla
+                float posTextoX = x - 15;
+                if (i == 0) posTextoX = 3;
+                else if (i == 4) posTextoX = x - 35;
+
+                g.DrawString(
+                    textoX,
+                    this.Font,
+                    Brushes.LightGray,
+                    posTextoX,
+                    alto - margen + 5
+                );
+            }
+
+            // 3. DIBUJAR LAS ZONAS RESTRINGIDAS
+            for (int z = 0; z < zonasRestringidas.Count; z++)
+            {
+                ZonaRestringida zona = zonasRestringidas[z];
+
+                float izquierda = pixelXVertical(
+                    zona.GetCentroX() - zona.GetRadio()
+                );
+
+                float derecha = pixelXVertical(
+                    zona.GetCentroX() + zona.GetRadio()
+                );
+
+                float arriba = pixelFLVertical(
+                    zona.GetFlightLevelMaximo()
+                );
+
+                float abajo = pixelFLVertical(
+                    zona.GetFlightLevelMinimo()
+                );
+
+                RectangleF rectangulo = new RectangleF(
+                    izquierda,
+                    arriba,
+                    derecha - izquierda,
+                    abajo - arriba
+                );
+
+                using (SolidBrush relleno = new SolidBrush(
+                    Color.FromArgb(70, 220, 38, 38)))
+                using (Pen borde = new Pen(Color.Red, 2))
+                {
+                    g.FillRectangle(relleno, rectangulo);
+                    g.DrawRectangle(
+                        borde,
+                        rectangulo.X,
+                        rectangulo.Y,
+                        rectangulo.Width,
+                        rectangulo.Height
+                    );
+                }
+
+                string nombre = zona.GetNombre();
+
+                string niveles =
+                    "FL" + ((int)zona.GetFlightLevelMinimo()).ToString("D3") +
+                    " - FL" + ((int)zona.GetFlightLevelMaximo()).ToString("D3");
+
+                SizeF tamNombre = g.MeasureString(nombre, this.Font);
+                SizeF tamNiveles = g.MeasureString(niveles, this.Font);
+
+                g.DrawString(
+                    nombre,
+                    this.Font,
+                    Brushes.OrangeRed,
+                    rectangulo.X + rectangulo.Width / 2 - tamNombre.Width / 2,
+                    rectangulo.Y + rectangulo.Height / 2 - tamNombre.Height
+                );
+
+                g.DrawString(
+                    niveles,
+                    this.Font,
+                    Brushes.OrangeRed,
+                    rectangulo.X + rectangulo.Width / 2 - tamNiveles.Width / 2,
+                    rectangulo.Y + rectangulo.Height / 2
+                );
+            }
+
+            // 4. DIBUJAR LOS VUELOS
+            for (int i = 0; i < llistaVuelos.GetCount(); i++)
+            {
+                FlightPlan plan = llistaVuelos.GetFlightPlan(i);
+
+                Position inicio = plan.GetInitialPosition();
+                Position actual = plan.GetCurrentPosition();
+                Position destino = plan.GetDestinoFinalOriginal();
+
+                float xInicio = pixelXVertical(inicio.GetX());
+                float yInicio = pixelFLVertical(inicio.GetFlightLevel());
+
+                float xActual = pixelXVertical(actual.GetX());
+                float yActual = pixelFLVertical(actual.GetFlightLevel());
+
+                float xDestino = pixelXVertical(destino.GetX());
+                float yDestino = pixelFLVertical(destino.GetFlightLevel());
+
+                // Ruta prevista hacia el destino
+                using (Pen lapizDestino = new Pen(
+                    Color.FromArgb(120, 200, 200, 200), 1))
+                {
+                    g.DrawLine(
+                        lapizDestino,
+                        xActual,
+                        yActual,
+                        xDestino,
+                        yDestino
+                    );
+                }
+
+                // Ruta recorrida
+                List<Position> camino = plan.GetRutaRecorrida();
+
+                for (int j = 0; j < camino.Count - 1; j++)
+                {
+                    Position p1 = camino[j];
+                    Position p2 = camino[j + 1];
+
+                    using (Pen lapizCamino = new Pen(Color.LightSkyBlue, 2))
+                    {
+                        g.DrawLine(
+                            lapizCamino,
+                            pixelXVertical(p1.GetX()),
+                            pixelFLVertical(p1.GetFlightLevel()),
+                            pixelXVertical(p2.GetX()),
+                            pixelFLVertical(p2.GetFlightLevel())
+                        );
+                    }
+                }
+
+                // Línea entre origen y destino
+                using (Pen lapizRuta = new Pen(Color.White, 1))
+                {
+                    g.DrawLine(
+                        lapizRuta,
+                        xInicio,
+                        yInicio,
+                        xDestino,
+                        yDestino
+                    );
+                }
+
+                // Waypoint de vectoring, si existe
+                if (plan.TieneWaypoint())
+                {
+                    Position wp = plan.GetFinalPosition();
+
+                    float wx = pixelXVertical(wp.GetX());
+                    float wy = pixelFLVertical(wp.GetFlightLevel());
+
+                    using (Pen lapizDesvio = new Pen(Color.Yellow, 2))
+                    {
+                        lapizDesvio.DashStyle =
+                            System.Drawing.Drawing2D.DashStyle.Dash;
+
+                        g.DrawLine(
+                            lapizDesvio,
+                            xActual,
+                            yActual,
+                            wx,
+                            wy
+                        );
+                    }
+
+                    g.FillEllipse(Brushes.Yellow, wx - 4, wy - 4, 8, 8);
+                }
+
+                // Indicador de estado del avión
+                Color colorEstado = ColorEstadoVertical(plan);
+
+                using (Pen lapizEstado = new Pen(colorEstado, 2))
+                {
+                    // Indicador de estado del avión (círculo idéntico al de la vista horizontal)
+                    float radio = pixelPantalla(DistanciaSeguridadFisica() / 2);
+                    SecurityDistance(g, xActual, yActual, radio, plan);
+                }
+
+                // Identificador del avión
+                if (mostrarIds)
+                {
+                    string id = plan.GetId();
+                    SizeF tamTexto = g.MeasureString(id, this.Font);
+
+                    g.DrawString(
+                        id,
+                        this.Font,
+                        Brushes.White,
+                        xActual - tamTexto.Width / 2,
+                        yActual - 28
+                    );
+                }
+
+                // Flight Level del avión
+                if (mostrarFlightLevels)
+                {
+                    string flightLevel =
+                        "FL" + ((int)plan.GetFlightLevel()).ToString("D3");
+
+                    SizeF tamTexto = g.MeasureString(flightLevel, this.Font);
+
+                    g.DrawString(
+                        flightLevel,
+                        this.Font,
+                        Brushes.LightSkyBlue,
+                        xActual - tamTexto.Width / 2,
+                        yActual + 17
+                    );
+                }
+            }
+        }
         // Dibuja en la PictureBox lo anterior 
         private void pictureBox_espacioAereo_Paint(object sender, PaintEventArgs e)
         {
+            if (vistaVertical)
+            {
+                DibujarVistaVertical(e.Graphics);
+                return;
+            }
             // Dibuja las zonas restringidas
             int z = 0;
             while (z < zonasRestringidas.Count)
@@ -1536,6 +1893,60 @@ namespace Windows
             {
                 return;
             }
+            // Si estamos en vista vertical, seleccionamos la zona
+            // utilizando su posición X y su intervalo de Flight Level
+            if (vistaVertical)
+            {
+                float margen = 35;
+
+                double anchoUtil =
+                    pictureBox_espacioAereo.ClientSize.Width - margen * 2;
+
+                double altoUtil =
+                    pictureBox_espacioAereo.ClientSize.Height - margen * 2;
+
+                double x1 = (e.X - margen) / anchoUtil * maxX;
+
+                double flightLevel =
+                    (pictureBox_espacioAereo.ClientSize.Height - margen - e.Y)
+                    / altoUtil * 600.0;
+
+                ZonaRestringida zonaClicada1 = null;
+
+                double mejorDistancia1 = double.MaxValue;
+
+                for (int z1 = 0; z1 < zonasRestringidas.Count; z1++)
+                {
+                    ZonaRestringida zona = zonasRestringidas[z1];
+
+                    bool dentroX =
+                        x1 >= zona.GetCentroX() - zona.GetRadio() &&
+                        x1 <= zona.GetCentroX() + zona.GetRadio();
+
+                    bool dentroFL =
+                        flightLevel >= zona.GetFlightLevelMinimo() &&
+                        flightLevel <= zona.GetFlightLevelMaximo();
+
+                    if (dentroX && dentroFL)
+                    {
+                        double distancia =
+                            Math.Abs(x1 - zona.GetCentroX());
+
+                        if (distancia < mejorDistancia1)
+                        {
+                            mejorDistancia1 = distancia;
+                            zonaClicada1 = zona;
+                        }
+                    }
+                }
+
+                if (zonaClicada1 != null)
+                {
+                    AbrirEditorZona(zonaClicada1);
+                }
+
+                return;
+            }
 
             // De píxeles de pantalla a coordenadas del espacio aéreo
             double x = e.X / escala;
@@ -1727,6 +2138,45 @@ namespace Windows
             {
                 tiempoCiclo = tiempoCiclo / 1.5;
             }
+        }
+
+        // Alterna entre la vista horizontal y la vista vertical
+        private void button_cambiarVista_Click(object sender, EventArgs e)
+        {
+            vistaVertical = !vistaVertical;
+
+            // Cambiamos el fondo según la perspectiva
+            if (vistaVertical)
+            {
+                pictureBox_espacioAereo.Image = imagenFondoVertical;
+                pictureBox_espacioAereo.BackgroundImage = null;
+
+                // Mostramos los FL desde el principio en esta perspectiva
+                mostrarFlightLevels = true;
+                button_FL.Text = "Ocultar FL";
+
+                button_cambiarVista.Text = "Vista horizontal";
+            }
+            else
+            {
+                // Recuperamos el fondo original
+                pictureBox_espacioAereo.Image = imagenFondoHorizontal;
+                pictureBox_espacioAereo.BackgroundImage = fondoFondoHorizontal;
+
+                button_cambiarVista.Text = "Vista vertical";
+            }
+
+            // Recolocamos todos los aviones
+            for (int i = 0; i < llistaVuelos.GetCount(); i++)
+            {
+                ColocarAvion(
+                    llistaPictures[i],
+                    llistaVuelos.GetFlightPlan(i)
+                );
+            }
+
+            // Redibujamos las trayectorias y las zonas
+            pictureBox_espacioAereo.Invalidate();
         }
     }
 }
