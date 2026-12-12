@@ -38,6 +38,7 @@
     <Reference Include="System.Data.SQLite">
       <HintPath>..\librerias\System.Data.SQLite.dll</HintPath>
     </Reference>
+    <Reference Include="System.Speech" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -54,6 +55,9 @@
     </Compile>
     <Compile Include="CambiarPassword.Designer.cs">
       <DependentUpon>CambiarPassword.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RadioATC.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="DatosCompañias.cs">
       <SubType>Form</SubType>

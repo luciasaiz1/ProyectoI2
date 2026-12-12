@@ -22,6 +22,8 @@ namespace Windows
         private double tiempoCiclo = 0;
         private string usuarioActual;
 
+        private bool mostrandoTutorialRadio = false;   // true = se ve la página de la Radio ATC
+
         // CONSTRUCTOR
         public Principal(string usuario)
         {
@@ -35,10 +37,28 @@ namespace Windows
             pictureBoxTutorialLeft.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxTutorialRight.SizeMode = PictureBoxSizeMode.Zoom;
 
+            // Tutorial de la derecha: al hacer click se alterna entre el simulador y la Radio ATC
+            pictureBoxTutorialRight.Cursor = Cursors.Hand;
+            pictureBoxTutorialRight.Click += pictureBoxTutorialRight_Click;
+
 
 
             // Abre la ventana maximizada
             this.WindowState = FormWindowState.Maximized;
+        }
+        // Cambia la imagen del tutorial de la derecha: simulador <-> Radio ATC
+        private void pictureBoxTutorialRight_Click(object sender, EventArgs e)
+        {
+            mostrandoTutorialRadio = !mostrandoTutorialRadio;
+
+            if (mostrandoTutorialRadio)
+            {
+                pictureBoxTutorialRight.Image = Properties.Resources.tutorial3;
+            }
+            else
+            {
+                pictureBoxTutorialRight.Image = Properties.Resources.tutorial2;
+            }
         }
 
         // MÉTODOS

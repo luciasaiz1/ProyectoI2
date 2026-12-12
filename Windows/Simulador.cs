@@ -46,6 +46,9 @@ namespace Windows
         private Image imagenFondoVertical;
         private Image fondoFondoHorizontal;
 
+        // RADIO ATC
+        private RadioATC radio;                                            // ventana de radio (registro + voz + comandos)
+        private List<string> conflictosAnunciados = new List<string>();   // parejas de vuelos que la radio ya ha avisado
         //CONSTRUCTOR
         public Simulador(FlightPlanList vuelos, Stack<FlightPlanList> stack, double distancia, double ciclo, string usuario)
         {
@@ -72,6 +75,11 @@ namespace Windows
             bmpIzquierda.RotateFlip(RotateFlipType.RotateNoneFlipX);
             imagenAvionLateralIzquierda = bmpIzquierda;
             button_auto.BackgroundImage = Properties.Resources.play;
+
+            // Radio ATC: se crea aquí y se muestra cuando el simulador ya está en pantalla (evento Shown)
+            radio = new RadioATC(llistaVuelos, RadioCambioVuelo);
+            menuStrip1.Items.Add("Radio ATC", null, radioATCToolStripMenuItem_Click);
+            this.Shown += Simulador_Shown;
 
             AplicarVectoringZonas();
 
@@ -903,6 +911,8 @@ namespace Windows
             string textoConflictos = "";
             bool hayConflictos = false;
 
+            List<string> conflictosActuales = new List<string>();   // para la radio ATC
+
             for (int i = 0; i < llistaVuelos.GetCount(); i++)
             {
                 for (int j = i + 1; j < llistaVuelos.GetCount(); j++)
@@ -914,10 +924,12 @@ namespace Windows
                     {
                         textoConflictos += vuelo1.GetId() + " y " + vuelo2.GetId() + "\r\n";
                         hayConflictos = true;
+                        conflictosActuales.Add(vuelo1.GetId() + " and " + vuelo2.GetId());
                     }
                 }
             }
 
+            AnunciarConflictosPorRadio(conflictosActuales);
 
             // ZONAS RESTRINGIDAS
             string textoZonas = "";
@@ -1823,6 +1835,12 @@ namespace Windows
                         if (!alertasZonaMostradas.Contains(clave))
                         {
                             alertasZonaMostradas.Add(clave);
+
+                            if (radio != null)
+                            {
+                                radio.Transmitir("ATC", plan.GetId() + ", you are inside restricted area " + zona.GetNombre() + ". Leave the area immediately.");
+                            } 
+
                             MessageBox.Show("¡ALERTA DE ZONA RESTRINGIDA!\n\n" + "El vuelo " + plan.GetId() + " (" + plan.GetCompany() + ") ha entrado en la zona " + zona.GetNombre() + ".", "Incursión en zona restringida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         }
                     }
@@ -2055,11 +2073,77 @@ namespace Windows
                 reloj.Start();
             }
         }
+
+        // RADIO ATC
+
+        // Cuando el simulador aparece en pantalla, abrimos la radio a su lado
+        private void Simulador_Shown(object sender, EventArgs e)
+        {
+            AbrirRadio();
+            ActualizarAlertas();   // por si ya hay conflictos en la posición inicial
+        }
+
+        // Muestra la ventana de radio en la esquina inferior derecha del simulador
+        private void AbrirRadio()
+        {
+            if (!radio.Visible)
+            {
+                radio.Location = new Point(this.Right - radio.Width - 20, this.Bottom - radio.Height - 20);
+                radio.Show(this);   // "this" = la radio pertenece al simulador y se cierra con él
+            }
+            radio.BringToFront();
+        }
+
+        // Menú "Radio ATC": vuelve a abrir la radio si el usuario la había cerrado
+        private void radioATCToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            AbrirRadio();
+        }
+
+        // La radio llama a este método cuando un comando cambia la velocidad o el nivel de un vuelo
+        private void RadioCambioVuelo()
+        {
+            DistanciasLabel();
+            ActualizarPanelIzquierdo();
+            pictureBox_espacioAereo.Invalidate();
+        }
+
+        // Compara los conflictos de ahora con los que la radio ya había avisado:
+        // - conflicto nuevo          -> "Traffic alert"
+        // - conflicto que ya no está -> "Clear of conflict"
+        // Así cada conflicto se anuncia una sola vez, no en cada ciclo.
+        private void AnunciarConflictosPorRadio(List<string> conflictosActuales)
+        {
+            if (radio == null)
+            {
+                return;
+            }
+
+            foreach (string pareja in conflictosActuales)
+            {
+                if (!conflictosAnunciados.Contains(pareja))
+                {
+                    conflictosAnunciados.Add(pareja);
+                    radio.Transmitir("ATC", "Traffic alert! " + pareja + ", loss of separation.");
+                }
+            }
+
+            // Recorremos hacia atrás porque vamos borrando elementos de la lista
+            for (int i = conflictosAnunciados.Count - 1; i >= 0; i--)
+            {
+                if (!conflictosActuales.Contains(conflictosAnunciados[i]))
+                {
+                    radio.Transmitir("ATC", conflictosAnunciados[i] + ", clear of conflict.");
+                    conflictosAnunciados.RemoveAt(i);
+                }
+            }
+        }
         // Reinicia la simulación al estado inicial (sin pedir confirmación)
         private void ReiniciarSimulacion()
         {
             reloj.Stop();
             resolverAutomaticamente = false;
+            conflictosAnunciados.Clear();
 
             alertasZonaMostradas.Clear();
             mensajeLlegadaMostrado = false;
