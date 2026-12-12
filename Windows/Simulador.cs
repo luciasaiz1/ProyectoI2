@@ -40,6 +40,7 @@ namespace Windows
         private bool simulacionActiva = false;
         private bool vistaVertical = false;
         private Image imagenAvionLateral;
+        private Image imagenAvionLateralIzquierda;
 
         private Image imagenFondoHorizontal;
         private Image imagenFondoVertical;
@@ -67,6 +68,9 @@ namespace Windows
             this.llistaVuelos.RestartAll();
             imagenAvionOriginal = new Bitmap(Properties.Resources.avion);
             imagenAvionLateral = new Bitmap(Properties.Resources.avion_lateral);
+            Bitmap bmpIzquierda = new Bitmap(imagenAvionLateral);
+            bmpIzquierda.RotateFlip(RotateFlipType.RotateNoneFlipX);
+            imagenAvionLateralIzquierda = bmpIzquierda;
             button_auto.BackgroundImage = Properties.Resources.play;
 
             AplicarVectoringZonas();
@@ -246,13 +250,22 @@ namespace Windows
             }
 
             // VISTA VERTICAL
+            // VISTA VERTICAL
             if (vistaVertical)
             {
-                
-                pic.Size = new Size(TAM_AVION+6, TAM_AVION+6);
+                pic.Size = new Size(TAM_AVION, TAM_AVION);
 
+                Position destinoVertical = plan.GetFinalPosition();
 
-                pic.Image = new Bitmap(imagenAvionLateral);
+                // Si la X de destino es menor que la X actual, va hacia la izquierda
+                if (destinoVertical.GetX() < pos.GetX())
+                {
+                    pic.Image = new Bitmap(imagenAvionLateralIzquierda);
+                }
+                else
+                {
+                    pic.Image = new Bitmap(imagenAvionLateral);
+                }
 
                 int x = (int)pixelXVertical(pos.GetX()) - pic.Width / 2;
                 int y = (int)pixelFLVertical(plan.GetFlightLevel()) - pic.Height / 2;

@@ -65,6 +65,7 @@
             this.cambiarParámetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_central = new System.Windows.Forms.Panel();
+            this.button_cambiarVista = new System.Windows.Forms.Button();
             this.button_lento = new System.Windows.Forms.Button();
             this.button_rapido = new System.Windows.Forms.Button();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
@@ -74,7 +75,6 @@
             this.label6 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
             this.button_zonas = new System.Windows.Forms.Button();
-            this.button_cambiarVista = new System.Windows.Forms.Button();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -98,7 +98,7 @@
             this.button_mover.FlatAppearance.BorderSize = 0;
             this.button_mover.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_mover.Location = new System.Drawing.Point(71, 25);
-            this.button_mover.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.button_mover.Margin = new System.Windows.Forms.Padding(4);
             this.button_mover.Name = "button_mover";
             this.button_mover.Size = new System.Drawing.Size(53, 33);
             this.button_mover.TabIndex = 4;
@@ -130,7 +130,7 @@
             // 
             this.button_conflicto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.button_conflicto.Location = new System.Drawing.Point(43, 81);
-            this.button_conflicto.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.button_conflicto.Margin = new System.Windows.Forms.Padding(4);
             this.button_conflicto.Name = "button_conflicto";
             this.button_conflicto.Size = new System.Drawing.Size(309, 52);
             this.button_conflicto.TabIndex = 6;
@@ -203,7 +203,7 @@
             this.button_volver.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_volver.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
             this.button_volver.Location = new System.Drawing.Point(43, 775);
-            this.button_volver.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.button_volver.Margin = new System.Windows.Forms.Padding(4);
             this.button_volver.Name = "button_volver";
             this.button_volver.Size = new System.Drawing.Size(309, 53);
             this.button_volver.TabIndex = 11;
@@ -544,6 +544,18 @@
             this.panel_central.Size = new System.Drawing.Size(775, 849);
             this.panel_central.TabIndex = 1;
             // 
+            // button_cambiarVista
+            // 
+            this.button_cambiarVista.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_cambiarVista.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
+            this.button_cambiarVista.Location = new System.Drawing.Point(631, 805);
+            this.button_cambiarVista.Name = "button_cambiarVista";
+            this.button_cambiarVista.Size = new System.Drawing.Size(141, 34);
+            this.button_cambiarVista.TabIndex = 22;
+            this.button_cambiarVista.Text = "Cambiar Vista";
+            this.button_cambiarVista.UseVisualStyleBackColor = false;
+            this.button_cambiarVista.Click += new System.EventHandler(this.button_cambiarVista_Click);
+            // 
             // button_lento
             // 
             this.button_lento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
@@ -688,18 +700,6 @@
             this.button_zonas.Text = "Zonas restringidas";
             this.button_zonas.UseVisualStyleBackColor = false;
             this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
-            // 
-            // button_cambiarVista
-            // 
-            this.button_cambiarVista.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_cambiarVista.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-            this.button_cambiarVista.Location = new System.Drawing.Point(631, 805);
-            this.button_cambiarVista.Name = "button_cambiarVista";
-            this.button_cambiarVista.Size = new System.Drawing.Size(141, 34);
-            this.button_cambiarVista.TabIndex = 22;
-            this.button_cambiarVista.Text = "Cambiar Vista";
-            this.button_cambiarVista.UseVisualStyleBackColor = false;
-            this.button_cambiarVista.Click += new System.EventHandler(this.button_cambiarVista_Click);
             // 
             // Simulador
             // 
