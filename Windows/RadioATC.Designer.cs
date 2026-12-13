@@ -272,7 +272,7 @@ namespace Windows
             this.Controls.Add(this.listBox_registro);
             this.Controls.Add(this.tabla_inferior);
             this.Controls.Add(this.panel_superior);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.Margin = new System.Windows.Forms.Padding(2);
             this.MinimumSize = new System.Drawing.Size(424, 316);
             this.Name = "RadioATC";
