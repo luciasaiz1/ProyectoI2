@@ -22,6 +22,9 @@ namespace FlightLib
         private bool tieneWaypoint = false;
         private Position destinoFinalOriginal = null;
         private List<Position> rutaRecorrida = new List<Position>();
+        private const double GRADIENTE_ASCENSO = 300.0;    // ≈ 2,8º
+        private const double GRADIENTE_DESCENSO = 320.0;   // ≈ 3º
+        private double flObjetivo;  
 
         // CONSTRUCTOR
         public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad, string company)
@@ -39,6 +42,7 @@ namespace FlightLib
             this.velocidad = velocidad;
             this.initialvelocidad = velocidad;
             this.company = company;
+            this.flObjetivo = flightLevel;
         }
 
         // MÉTODOS
@@ -92,14 +96,15 @@ namespace FlightLib
         {
             return this.velocidad;
         }
+        // Cambio de nivel pedido desde fuera (ventana de información del vuelo, radio ATC): ahora es gradual
 
         public double GetFlightLevel()
         {
             return this.currentPosition.GetFlightLevel();
         }
-        public void SetFlightLevel(double nuevoFL)
+        public void SetFL(double nuevoFL)
         {
-            this.currentPosition.SetFlightLevel(nuevoFL);
+            this.flObjetivo = nuevoFL;
         }
 
         public double GetZ()
@@ -114,6 +119,61 @@ namespace FlightLib
         public string GetCompany()
         {
             return this.company;
+        }
+        // Fija el nivel de golpe, solo para preparar un vuelo antes de simular
+        public void FijarNivelInstantaneo(double nuevoFL)
+        {
+            this.currentPosition.SetFL(nuevoFL);
+            this.flObjetivo = nuevoFL;
+        }
+
+        public double GetFlightLevelObjetivo()
+        {
+            return this.flObjetivo;
+        }
+
+        public bool CambiandoNivel()
+        {
+            return Math.Abs(this.flObjetivo - this.GetFlightLevel()) > 0.001;
+        }
+
+        // Rango de niveles que recorrerá el vuelo (para decidir si le afecta una zona)
+        public double GetFlightLevelMinimoPrevisto()
+        {
+            return Math.Min(this.GetFlightLevel(), this.flObjetivo);
+        }
+
+        public double GetFlightLevelMaximoPrevisto()
+        {
+            return Math.Max(this.GetFlightLevel(), this.flObjetivo);
+        }
+
+        // Sube o baja el vuelo según la distancia horizontal recorrida en este movimiento
+        private void ActualizarNivel(double recorrido)
+        {
+            double flActual = this.currentPosition.GetFlightLevel();
+            double diferencia = this.flObjetivo - flActual;
+
+            if (Math.Abs(diferencia) < 0.0001)
+            {
+                return;
+            }
+
+            double gradiente = diferencia > 0 ? GRADIENTE_ASCENSO : GRADIENTE_DESCENSO;   // ft/NM
+            double cambioFL = gradiente * recorrido / 100.0;                               // FL = pies / 100
+
+            if (cambioFL >= Math.Abs(diferencia))
+            {
+                this.currentPosition.SetFL(this.flObjetivo);
+            }
+            else if (diferencia > 0)
+            {
+                this.currentPosition.SetFL(flActual + cambioFL);
+            }
+            else
+            {
+                this.currentPosition.SetFL(flActual - cambioFL);
+            }
         }
         public bool TieneWaypoint()
         {
@@ -132,7 +192,6 @@ namespace FlightLib
         // Las posiciones están en millas náuticas (NM) y la velocidad en nudos (kt = NM/h).
         public void Move(double tiempo)
         {
-
             if (this.HasArrived())
             {
                 return;
@@ -144,7 +203,7 @@ namespace FlightLib
 
             if (hipotenusa < 0.0001)
             {
-                currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY(), finalPosition.GetZ());
+                currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY(), currentPosition.GetZ());
                 return;
             }
 
@@ -156,14 +215,20 @@ namespace FlightLib
             double y = currentPosition.GetY() + distancia * seno;
 
             Position nextPosition = new Position(x, y, currentPosition.GetZ());
+            double recorrido;
+
             if (currentPosition.Distancia(nextPosition) < hipotenusa)
             {
                 currentPosition = nextPosition;
+                recorrido = distancia;
             }
             else
             {
-                currentPosition = finalPosition;
+                currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY(), currentPosition.GetZ());
+                recorrido = hipotenusa;
             }
+
+            ActualizarNivel(recorrido);
         }
         // Si ha llegado al destino devuelve true, si no, devuelve false
         public bool HasArrived()
@@ -180,6 +245,7 @@ namespace FlightLib
             }
             this.velocidad = this.initialvelocidad;
             this.tieneWaypoint = false;
+            this.flObjetivo = this.initialPosition.GetFlightLevel();
         }
         // Distancia horizontal entre dos vuelos, expresada en millas náuticas (NM).
         public double Distance(FlightPlan plan)
@@ -248,6 +314,7 @@ namespace FlightLib
                 copia.rutaRecorrida.Add(new Position(posicion.GetX(), posicion.GetY(), posicion.GetZ()));
             }
 
+            copia.flObjetivo = this.flObjetivo;
             return copia;
         }
 
@@ -413,7 +480,7 @@ namespace FlightLib
         //Calcula la distancia mínima entre dos vuelos teniendo en cuenta un posible waypoint (punto intermedio) como destino temporal para desviar la aeronave alrededor de una zona restringida. Si no hay waypoint, se comporta como DistanciaMinima.
         public double DistanciaMinimaTotal(FlightPlan b)
         {
-            if (this.currentPosition.DiferenciaVertical(b.currentPosition) >= separacion)
+            if (!this.CambiandoNivel() && !b.CambiandoNivel() && this.currentPosition.DiferenciaVertical(b.currentPosition) >= separacion)
             {
                 return double.PositiveInfinity;
             }
@@ -525,7 +592,7 @@ namespace FlightLib
                         double bx = inicioB[j].GetX() + vbx * (inicioIntervalo - comienzoB[j]);
                         double by = inicioB[j].GetY() + vby * (inicioIntervalo - comienzoB[j]);
 
-                        double distancia = DistanciaMinimaEnIntervalo(bx - ax, by - ay, vbx - vax, vby - vay, duracion);
+                        double distancia = DistanciaMinimaConSeparacionVertical(b, tiempoA, tiempoB, inicioIntervalo, finIntervalo, ax, ay, bx, by, vax, vay, vbx, vby);
                         if (distancia < minimo)
                         {
                             minimo = distancia;
@@ -534,6 +601,113 @@ namespace FlightLib
                     j = j + 1;
                 }
                 i = i + 1;
+            }
+
+            return minimo;
+        }
+        // Altitud (en pies) dentro de 't' minutos si mantiene velocidad y rumbo. Tras llegar ya no sube ni baja.
+        private double AltitudEnTiempo(double t, double tiempoTotal)
+        {
+            double zActual = this.currentPosition.GetZ();
+            double zObjetivo = this.flObjetivo * 100.0;
+            double diferencia = zObjetivo - zActual;
+
+            if (Math.Abs(diferencia) < 0.0001)
+            {
+                return zActual;
+            }
+
+            double tt = Math.Min(t, tiempoTotal);
+            double gradiente = diferencia > 0 ? GRADIENTE_ASCENSO : GRADIENTE_DESCENSO;
+            double cambio = gradiente * (this.velocidad / 60.0) * tt;
+
+            if (cambio >= Math.Abs(diferencia))
+            {
+                return zObjetivo;
+            }
+            return diferencia > 0 ? zActual + cambio : zActual - cambio;
+        }
+
+        // Minutos que tardará en terminar el ascenso/descenso (-1 si no está cambiando de nivel)
+        private double TiempoFinCambioNivel()
+        {
+            double diferencia = Math.Abs(this.flObjetivo * 100.0 - this.currentPosition.GetZ());
+            if (diferencia < 0.0001 || this.velocidad <= 0.0001)
+            {
+                return -1.0;
+            }
+            double gradiente = (this.flObjetivo * 100.0 > this.currentPosition.GetZ()) ? GRADIENTE_ASCENSO : GRADIENTE_DESCENSO;
+            return diferencia / (gradiente * (this.velocidad / 60.0));
+        }
+
+        // Menor distancia horizontal entre este vuelo y 'b' en el intervalo [t0, t1],
+        // contando solo los instantes en que la separación vertical es menor que 'separacion'
+        private double DistanciaMinimaConSeparacionVertical(FlightPlan b, double tiempoA, double tiempoB, double t0, double t1,
+            double ax0, double ay0, double bx0, double by0, double vax, double vay, double vbx, double vby)
+        {
+            List<double> cortes = new List<double>();
+            cortes.Add(t0);
+            cortes.Add(t1);
+
+            double[] candidatos = new double[] { this.TiempoFinCambioNivel(), b.TiempoFinCambioNivel(), tiempoA, tiempoB };
+            for (int c = 0; c < candidatos.Length; c++)
+            {
+                if (candidatos[c] > t0 && candidatos[c] < t1)
+                {
+                    cortes.Add(candidatos[c]);
+                }
+            }
+            cortes.Sort();
+
+            double minimo = double.PositiveInfinity;
+
+            for (int k = 0; k < cortes.Count - 1; k++)
+            {
+                double u = cortes[k];
+                double w = cortes[k + 1];
+                if (w - u < 0.000000001)
+                {
+                    continue;
+                }
+
+                // En cada tramo la diferencia de altitud varía linealmente
+                double dU = this.AltitudEnTiempo(u, tiempoA) - b.AltitudEnTiempo(u, tiempoB);
+                double dW = this.AltitudEnTiempo(w, tiempoA) - b.AltitudEnTiempo(w, tiempoB);
+
+                double lo = 0.0;
+                double hi = w - u;
+                double pendiente = (dW - dU) / (w - u);
+
+                if (Math.Abs(pendiente) < 0.000000000001)
+                {
+                    if (Math.Abs(dU) >= separacion)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    double corte1 = (-separacion - dU) / pendiente;
+                    double corte2 = (separacion - dU) / pendiente;
+                    lo = Math.Max(lo, Math.Min(corte1, corte2));
+                    hi = Math.Min(hi, Math.Max(corte1, corte2));
+                    if (hi <= lo)
+                    {
+                        continue;
+                    }
+                }
+
+                double desplazamiento = (u + lo) - t0;
+                double ax = ax0 + vax * desplazamiento;
+                double ay = ay0 + vay * desplazamiento;
+                double bx = bx0 + vbx * desplazamiento;
+                double by = by0 + vby * desplazamiento;
+
+                double d = DistanciaMinimaEnIntervalo(bx - ax, by - ay, vbx - vax, vby - vay, hi - lo);
+                if (d < minimo)
+                {
+                    minimo = d;
+                }
             }
 
             return minimo;
@@ -672,6 +846,8 @@ namespace FlightLib
             {
                 this.destinoFinalOriginal = null;
             }
+
+            this.flObjetivo = guardado.flObjetivo;
         }
     }
 }

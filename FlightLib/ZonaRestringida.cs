@@ -163,6 +163,13 @@ namespace FlightLib
 
             return false;
         }
+        // ¿La zona afecta a algún nivel entre flightLevelA y flightLevelB?
+        public bool AfectaRangoFlightLevel(double flightLevelA, double flightLevelB)
+        {
+            double minimo = Math.Min(flightLevelA, flightLevelB);
+            double maximo = Math.Max(flightLevelA, flightLevelB);
+            return maximo >= flightLevelMinimo && minimo <= flightLevelMaximo;
+        }
         // Waypoint como esquina entre la tangente desde el origen y la tangente desde el destino a un círculo de seguridad.
         // Devuelve null si no se puede (origen o destino casi dentro del círculo) y se usa el cálculo antiguo.
         private Position CalcularPuntoPorTangentes(double origenX, double origenY, double destinoX, double destinoY, List<ZonaRestringida> zonas, double margenAdicional)

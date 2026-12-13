@@ -139,12 +139,16 @@ namespace Windows
             double min, max, actual;
             if (comboBox_accion.SelectedIndex == 0)
             {
-                min = VELOCIDAD_MIN; max = VELOCIDAD_MAX; actual = vuelo.GetVelocidad();
+                min = FL_MIN; 
+                max = FL_MAX; 
+                actual = vuelo.GetFlightLevelObjetivo();
                 numericUpDown_valor.Increment = 10;
             }
             else
             {
-                min = FL_MIN; max = FL_MAX; actual = vuelo.GetFlightLevel();
+                min = FL_MIN; 
+                max = FL_MAX; 
+                actual = vuelo.GetFlightLevel();
                 numericUpDown_valor.Increment = 10;   // de 10 en 10: FL300, FL310...
             }
 
@@ -343,7 +347,7 @@ namespace Windows
             string instruccion = nivel > vuelo.GetFlightLevel() ? "climb" : "descend";
             Transmitir("ATC", vuelo.GetId() + ", " + instruccion + " flight level " + nivel + ".");
 
-            vuelo.SetFlightLevel(nivel);
+            vuelo.SetFL(nivel);
             Transmitir(vuelo.GetId(), instruccion + " flight level " + nivel + ", " + vuelo.GetId() + ".");
 
             alCambiarVuelo();

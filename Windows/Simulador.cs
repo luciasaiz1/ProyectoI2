@@ -113,13 +113,15 @@ namespace Windows
 
             InfoVuelo info = new InfoVuelo(avioSeleccionat);
             double velPrevia = avioSeleccionat.GetVelocidad();
-            double flPrevio = avioSeleccionat.GetFlightLevel(); // <-- Guardamos el FL anterior
+            double flPrevio = avioSeleccionat.GetFlightLevelObjetivo();
 
             if (info.ShowDialog() == DialogResult.OK)
             {
                 bool huboCambios = false;
+                bool cambioVel = Math.Abs(avioSeleccionat.GetVelocidad() - velPrevia) > 0.005;
+                bool cambioFL = avioSeleccionat.GetFlightLevelObjetivo() != flPrevio;
 
-                if (avioSeleccionat.GetVelocidad() != velPrevia)
+                if (cambioVel)
                 {
                     string tel = llistaVuelos.GetTelefonoCompañia(avioSeleccionat.GetCompany());
                     string mail = llistaVuelos.GetCorreoCompañia(avioSeleccionat.GetCompany());
@@ -134,7 +136,7 @@ namespace Windows
                     huboCambios = true;
                 }
 
-                if (avioSeleccionat.GetFlightLevel() != flPrevio)
+                if (cambioFL)
                 {
                     // Recolocamos el avión en pantalla (fundamental en vista vertical)
                     ColocarAvion(picClicada, avioSeleccionat);
@@ -557,7 +559,7 @@ namespace Windows
                 float yActual = pixelFLVertical(actual.GetFlightLevel());
 
                 float xDestino = pixelXVertical(destino.GetX());
-                float yDestino = pixelFLVertical(destino.GetFlightLevel());
+                float yDestino = pixelFLVertical(plan.GetFlightLevelObjetivo());
 
                 // Ruta prevista hacia el destino
                 using (Pen lapizDestino = new Pen(
@@ -787,6 +789,18 @@ namespace Windows
                 }
             }
         }
+        private string TextoNivel(FlightPlan plan)
+        {
+            string actual = "FL" + ((int)Math.Round(plan.GetFlightLevel())).ToString("D3");
+
+            if (plan.CambiandoNivel())
+            {
+                string flecha = plan.GetFlightLevelObjetivo() > plan.GetFlightLevel() ? " ↑ " : " ↓ ";
+                return actual + flecha + "FL" + ((int)Math.Round(plan.GetFlightLevelObjetivo())).ToString("D3");
+            }
+
+            return actual;
+        }
         private void button_IDs_Click(object sender, EventArgs e)
         {
             mostrarIds = !mostrarIds;
@@ -889,7 +903,7 @@ namespace Windows
                 FlightPlan plan = llistaVuelos.GetFlightPlan(i);
 
                 string id = plan.GetId();
-                string flightLevel = "FL" + ((int)plan.GetFlightLevel()).ToString("D3");
+                string flightLevel = TextoNivel(plan);
                 string velocidad = plan.GetVelocidad().ToString("F2") + " kt";
 
                 dataGridView_vuelos.Rows.Add(id, flightLevel, velocidad);
@@ -1676,7 +1690,7 @@ namespace Windows
                 int k = 0;
                 while (k < zonasRestringidas.Count)
                 {
-                    if (zonasRestringidas[k].AfectaFlightLevel(plan.GetFlightLevel()))
+                    if (zonasRestringidas[k].AfectaRangoFlightLevel(plan.GetFlightLevelMinimoPrevisto(), plan.GetFlightLevelMaximoPrevisto()))
                     {
                         zonasAfectan.Add(zonasRestringidas[k]);
                     }

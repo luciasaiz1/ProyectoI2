@@ -47,8 +47,7 @@ namespace FlightLib
         {
             return z / 100.0;
         }
-
-        public void SetFlightLevel(double nuevoFL)
+        public void SetFL(double nuevoFL)
         {
             this.z = nuevoFL * 100.0;
         }

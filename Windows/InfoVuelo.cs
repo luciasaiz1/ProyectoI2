@@ -29,8 +29,7 @@ namespace Windows
             label_id.Text = plan.GetId();
             label_compania.Text = plan.GetCompany();
             ConfigurarNumerico(num_FL, 0, 600, 0);
-            PonerValor(num_FL, plan.GetFlightLevel());
-            double fl = plan.GetFlightLevel();
+            PonerValor(num_FL, plan.GetFlightLevelObjetivo());
 
             ConfigurarNumerico(numericUpDown_velocidad, 0.01, 1000, 2);
             PonerValor(numericUpDown_velocidad, plan.GetVelocidad());
@@ -136,7 +135,7 @@ namespace Windows
             // Validación y cambio del Flight Level (rango 0 a 600 según tu vista vertical)
             if (double.TryParse(num_FL.Text, out double nuevoFL) && nuevoFL >= 0 && nuevoFL <= 600)
             {
-                plan.SetFlightLevel(nuevoFL);
+                plan.SetFL(nuevoFL);
             }
             else
             {
