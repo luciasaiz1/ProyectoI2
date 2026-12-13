@@ -80,6 +80,7 @@ namespace Windows
             radio = new RadioATC(llistaVuelos, RadioCambioVuelo);
           
             this.Shown += Simulador_Shown;
+            this.zonasRestringidas = new List<ZonaRestringida>(vuelos.GetZonas());
 
             AplicarVectoringZonas();
 
@@ -184,6 +185,11 @@ namespace Windows
                     maxX = Math.Max(maxX, plan.GetFinalPosition().GetX());
                     maxY = Math.Max(maxY, plan.GetFinalPosition().GetY());
                 }
+            }
+            for (int z = 0; z < zonasRestringidas.Count; z++)
+            {
+                maxX = Math.Max(maxX, zonasRestringidas[z].GetCentroX());
+                maxY = Math.Max(maxY, zonasRestringidas[z].GetCentroY());
             }
             double margenVisual = Math.Max(5, Math.Max(maxX, maxY) * 0.05);
             double radioSeguridad = distanciaSeguridad / 2.0;
@@ -904,7 +910,12 @@ namespace Windows
 
                 string id = plan.GetId();
                 string flightLevel = TextoNivel(plan);
-                string velocidad = plan.GetVelocidad().ToString("F2") + " kt";
+                string velocidad = plan.GetVelocidadReal().ToString("F0") + " kt";
+                if (plan.CambiandoVelocidad())
+                {
+                    string flecha = plan.GetVelocidad() > plan.GetVelocidadReal() ? " ↑ " : " ↓ ";
+                    velocidad = velocidad + flecha + plan.GetVelocidad().ToString("F0") + " kt";
+                }
 
                 dataGridView_vuelos.Rows.Add(id, flightLevel, velocidad);
 
@@ -924,7 +935,6 @@ namespace Windows
 
             // CONFLICTOS ACTUALES
             string textoConflictos = "";
-            bool hayConflictos = false;
 
             List<string> conflictosActuales = new List<string>();   // para la radio ATC
 
@@ -938,7 +948,6 @@ namespace Windows
                     if (vuelo1.Conflicto(vuelo2, DistanciaSeguridadFisica()))
                     {
                         textoConflictos += vuelo1.GetId() + " y " + vuelo2.GetId() + "\r\n";
-                        hayConflictos = true;
                         conflictosActuales.Add(vuelo1.GetId() + " and " + vuelo2.GetId());
                     }
                 }
@@ -1283,7 +1292,7 @@ namespace Windows
         // Deshacer el último movimiento de los aviones
         private void button_deshacer_Click(object sender, EventArgs e)
         {
-            if (stackVuelos.Count == 0)
+            if (stackVuelos.Count == 0 || reloj.Enabled)
             {
                 return;
             }
@@ -1406,8 +1415,9 @@ namespace Windows
                         string id = planOriginal.GetId();
                         double xActual = planOriginal.GetCurrentPosition().GetX();
                         double yActual = planOriginal.GetCurrentPosition().GetY();
-                        double xFinal = planOriginal.GetFinalPosition().GetX();
-                        double yFinal = planOriginal.GetFinalPosition().GetY();
+                        // Guardamos el destino REAL (no el waypoint de desvío): al cargar, el vectoring se recalcula con las zonas
+                        double xFinal = planOriginal.GetDestinoFinalOriginal().GetX();
+                        double yFinal = planOriginal.GetDestinoFinalOriginal().GetY();
                         double flightLevel = planOriginal.GetFlightLevel();
                         double velocitat = planOriginal.GetVelocidad();
                         string companyia = planOriginal.GetCompany();
@@ -1417,7 +1427,7 @@ namespace Windows
                         llistaTemporal.AddFlightPlan(planActualitzat);
                     }
 
-                    llistaTemporal.GuardarEnFichero(saveFile.FileName);
+                    llistaTemporal.GuardarEnFichero(saveFile.FileName, zonasRestringidas);
 
                     MessageBox.Show("¡Estado de la simulación guardado correctamente en la última posición!");
                 }
@@ -1654,15 +1664,6 @@ namespace Windows
                 .Replace("Ñ", "N").Replace("Ç", "C");
 
             return limpio;
-        }
-
-        // Inicializa las zonas restringidas con sus coordenadas y radio
-        private void InicializarZonasRestringidas()
-        {
-            zonasRestringidas.Clear();
-            zonasRestringidas.Add(new ZonaRestringida("ZONA-R1", 280, 260, 45, 8, 150, 300));
-            zonasRestringidas.Add(new ZonaRestringida("ZONA-R2", 420, 180, 35, 8, 250, 600));
-
         }
 
         // Aplica el vectoring a los vuelos que interceptan una zona restringida

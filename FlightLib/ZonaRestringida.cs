@@ -67,7 +67,10 @@ namespace FlightLib
         {
             return flightLevelMaximo;
         }
-
+        public double GetMargenSeguridad()
+        {
+            return margenSeguridad;
+        }
         public bool AfectaFlightLevel(double flightLevel)
         {
             return flightLevel >= flightLevelMinimo && flightLevel <= flightLevelMaximo;

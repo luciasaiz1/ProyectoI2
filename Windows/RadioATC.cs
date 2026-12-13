@@ -139,9 +139,9 @@ namespace Windows
             double min, max, actual;
             if (comboBox_accion.SelectedIndex == 0)
             {
-                min = FL_MIN; 
-                max = FL_MAX; 
-                actual = vuelo.GetFlightLevelObjetivo();
+                min = VELOCIDAD_MIN; 
+                max = VELOCIDAD_MAX; 
+                actual = vuelo.GetVelocidad();
                 numericUpDown_valor.Increment = 10;
             }
             else

@@ -62,10 +62,10 @@
             this.dataGridView_vuelos = new System.Windows.Forms.DataGridView();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.compañíasBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.radioATCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cambiarParámetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_central = new System.Windows.Forms.Panel();
-            this.button_cambiarVista = new System.Windows.Forms.Button();
             this.button_lento = new System.Windows.Forms.Button();
             this.button_rapido = new System.Windows.Forms.Button();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
@@ -75,7 +75,7 @@
             this.label6 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
             this.button_zonas = new System.Windows.Forms.Button();
-            this.radioATCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.button_cambiarVista = new System.Windows.Forms.Button();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -191,7 +191,7 @@
             this.Label_Clue.Name = "Label_Clue";
             this.Label_Clue.Size = new System.Drawing.Size(254, 16);
             this.Label_Clue.TabIndex = 10;
-            this.Label_Clue.Text = "Cambiar las velocidades de los aviones:";
+            this.Label_Clue.Text = "Cambiar velocidades y flight levels:";
             this.Label_Clue.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
             // button_volver
@@ -231,7 +231,7 @@
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(212, 13);
             this.label2.TabIndex = 14;
-            this.label2.Text = "• Escribe la nueva velocidad";
+            this.label2.Text = "• Escribe los nuevos valores";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // label3
@@ -295,7 +295,7 @@
             this.button_exportarCambios.Name = "button_exportarCambios";
             this.button_exportarCambios.Size = new System.Drawing.Size(232, 40);
             this.button_exportarCambios.TabIndex = 18;
-            this.button_exportarCambios.Text = "Exportar cambios velocidad";
+            this.button_exportarCambios.Text = "Exportar cambios velocidad por conflicto";
             this.button_exportarCambios.UseVisualStyleBackColor = true;
             this.button_exportarCambios.Click += new System.EventHandler(this.button_exportarCambios_Click);
             // 
@@ -519,6 +519,13 @@
             this.compañíasBDToolStripMenuItem.Size = new System.Drawing.Size(69, 20);
             this.compañíasBDToolStripMenuItem.Text = "Opciones";
             // 
+            // radioATCToolStripMenuItem
+            // 
+            this.radioATCToolStripMenuItem.Name = "radioATCToolStripMenuItem";
+            this.radioATCToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
+            this.radioATCToolStripMenuItem.Text = "Radio ATC";
+            this.radioATCToolStripMenuItem.Click += new System.EventHandler(this.radioATCToolStripMenuItem_Click);
+            // 
             // cambiarParámetrosToolStripMenuItem
             // 
             this.cambiarParámetrosToolStripMenuItem.Name = "cambiarParámetrosToolStripMenuItem";
@@ -550,19 +557,6 @@
             this.panel_central.Name = "panel_central";
             this.panel_central.Size = new System.Drawing.Size(582, 689);
             this.panel_central.TabIndex = 1;
-            // 
-            // button_cambiarVista
-            // 
-            this.button_cambiarVista.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_cambiarVista.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-            this.button_cambiarVista.Location = new System.Drawing.Point(474, 653);
-            this.button_cambiarVista.Margin = new System.Windows.Forms.Padding(2);
-            this.button_cambiarVista.Name = "button_cambiarVista";
-            this.button_cambiarVista.Size = new System.Drawing.Size(106, 28);
-            this.button_cambiarVista.TabIndex = 22;
-            this.button_cambiarVista.Text = "Cambiar Vista";
-            this.button_cambiarVista.UseVisualStyleBackColor = false;
-            this.button_cambiarVista.Click += new System.EventHandler(this.button_cambiarVista_Click);
             // 
             // button_lento
             // 
@@ -633,10 +627,10 @@
             // 
             // panel_derecho
             // 
+            this.panel_derecho.Controls.Add(this.button_zonas);
             this.panel_derecho.Controls.Add(this.label5);
             this.panel_derecho.Controls.Add(this.label6);
             this.panel_derecho.Controls.Add(this.label7);
-            this.panel_derecho.Controls.Add(this.button_zonas);
             this.panel_derecho.Controls.Add(this.button_exportarCambios);
             this.panel_derecho.Controls.Add(this.button_compañias);
             this.panel_derecho.Controls.Add(this.label3);
@@ -699,23 +693,28 @@
             // button_zonas
             // 
             this.button_zonas.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_zonas.BackColor = System.Drawing.Color.IndianRed;
-            this.button_zonas.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
             this.button_zonas.Location = new System.Drawing.Point(32, 445);
             this.button_zonas.Margin = new System.Windows.Forms.Padding(2);
             this.button_zonas.Name = "button_zonas";
             this.button_zonas.Size = new System.Drawing.Size(232, 40);
-            this.button_zonas.TabIndex = 19;
+            this.button_zonas.TabIndex = 23;
             this.button_zonas.Text = "Zonas restringidas";
-            this.button_zonas.UseVisualStyleBackColor = false;
+            this.button_zonas.UseVisualStyleBackColor = true;
             this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
             // 
-            // radioATCToolStripMenuItem
+            // button_cambiarVista
             // 
-            this.radioATCToolStripMenuItem.Name = "radioATCToolStripMenuItem";
-            this.radioATCToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
-            this.radioATCToolStripMenuItem.Text = "Radio ATC";
-            this.radioATCToolStripMenuItem.Click += new System.EventHandler(this.radioATCToolStripMenuItem_Click);
+            this.button_cambiarVista.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.button_cambiarVista.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.button_cambiarVista.ForeColor = System.Drawing.SystemColors.ButtonFace;
+            this.button_cambiarVista.Location = new System.Drawing.Point(457, 652);
+            this.button_cambiarVista.Margin = new System.Windows.Forms.Padding(2);
+            this.button_cambiarVista.Name = "button_cambiarVista";
+            this.button_cambiarVista.Size = new System.Drawing.Size(112, 29);
+            this.button_cambiarVista.TabIndex = 23;
+            this.button_cambiarVista.Text = "Cambiar Vista";
+            this.button_cambiarVista.UseVisualStyleBackColor = false;
+            this.button_cambiarVista.Click += new System.EventHandler(this.button_cambiarVista_Click);
             // 
             // Simulador
             // 
@@ -791,7 +790,6 @@
         private System.Windows.Forms.Label label_datos;
         private System.Windows.Forms.Label label_conflictos;
         private System.Windows.Forms.Label label_zonas;
-        private System.Windows.Forms.Button button_zonas;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem compañíasBDToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem cambiarParámetrosToolStripMenuItem;
@@ -801,7 +799,8 @@
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.Button button_cambiarVista;
         private System.Windows.Forms.ToolStripMenuItem radioATCToolStripMenuItem;
+        private System.Windows.Forms.Button button_cambiarVista;
+        private System.Windows.Forms.Button button_zonas;
     }
 }

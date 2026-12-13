@@ -252,15 +252,7 @@ namespace Windows
                 }
                 else if (c is MenuStrip)
                 {
-                    c.BackColor = Color.Transparent;
-                    foreach (ToolStripItem item in ((MenuStrip)c).Items)
-                    {
-                        if (Parecido(item.BackColor, azulMarinoOriginal))
-                        {
-                            item.BackColor = acento;      // ej. el menú "Opciones"
-                            item.ForeColor = acentoTexto;
-                        }
-                    }
+                    EstilizarMenu((MenuStrip)c);
                 }
                 else if (c is Panel || c is GroupBox)   // incluye TableLayoutPanel y FlowLayoutPanel
                 {
@@ -273,6 +265,81 @@ namespace Windows
                     AplicarAControles(c.Controls);
                 }
             }
+        }
+        private void EstilizarMenu(MenuStrip menu)
+        {
+            menu.BackColor = Color.Transparent;
+
+            // Color al pasar el ratón: mezcla suave del fondo del desplegable con el acento
+            Color seleccion = Mezclar(campo, acento, 0.35);
+            menu.Renderer = new ToolStripProfessionalRenderer(new ColoresMenu(campo, seleccion, acento));
+            ((ToolStripProfessionalRenderer)menu.Renderer).RoundedEdges = false;
+
+            foreach (ToolStripItem item in menu.Items)
+            {
+                if (Parecido(item.BackColor, azulMarinoOriginal))
+                {
+                    item.BackColor = acento;      // ej. el menú "Opciones"
+                    item.ForeColor = acentoTexto;
+                }
+                EstilizarDesplegable(item);
+            }
+        }
+
+        // Pone colores a las opciones del desplegable (y a los submenús, si los hay)
+        private void EstilizarDesplegable(ToolStripItem item)
+        {
+            ToolStripMenuItem menuItem = item as ToolStripMenuItem;
+            if (menuItem == null)
+            {
+                return;
+            }
+
+            foreach (ToolStripItem hijo in menuItem.DropDownItems)
+            {
+                hijo.BackColor = campo;
+                hijo.ForeColor = campoTexto;
+                EstilizarDesplegable(hijo);
+            }
+        }
+
+        // Mezcla dos colores: cantidadB = 0 devuelve a, 1 devuelve b
+        private Color Mezclar(Color a, Color b, double cantidadB)
+        {
+            int r = (int)(a.R + (b.R - a.R) * cantidadB);
+            int g = (int)(a.G + (b.G - a.G) * cantidadB);
+            int bl = (int)(a.B + (b.B - a.B) * cantidadB);
+            return Color.FromArgb(r, g, bl);
+        }
+
+        // Tabla de colores del menú según el tema
+        private class ColoresMenu : ProfessionalColorTable
+        {
+            private Color fondo;
+            private Color seleccion;
+            private Color borde;
+
+            public ColoresMenu(Color fondo, Color seleccion, Color borde)
+            {
+                this.fondo = fondo;
+                this.seleccion = seleccion;
+                this.borde = borde;
+            }
+
+            public override Color ToolStripDropDownBackground { get { return fondo; } }
+            public override Color ImageMarginGradientBegin { get { return fondo; } }
+            public override Color ImageMarginGradientMiddle { get { return fondo; } }
+            public override Color ImageMarginGradientEnd { get { return fondo; } }
+            public override Color MenuBorder { get { return borde; } }
+            public override Color MenuItemBorder { get { return borde; } }
+            public override Color MenuItemSelected { get { return seleccion; } }
+            public override Color MenuItemSelectedGradientBegin { get { return seleccion; } }
+            public override Color MenuItemSelectedGradientEnd { get { return seleccion; } }
+            public override Color MenuItemPressedGradientBegin { get { return borde; } }
+            public override Color MenuItemPressedGradientMiddle { get { return borde; } }
+            public override Color MenuItemPressedGradientEnd { get { return borde; } }
+            public override Color SeparatorDark { get { return borde; } }
+            public override Color SeparatorLight { get { return fondo; } }
         }
 
         private void EstilizarBoton(Button b)
@@ -384,5 +451,22 @@ namespace Windows
         {
             return Math.Abs(a.R - b.R) < 12 && Math.Abs(a.G - b.G) < 12 && Math.Abs(a.B - b.B) < 12;
         }
+
+        // Devuelve la imagen de Resources adaptada al tema actual.
+        // Busca primero "<nombre>_<tema>" (ej. tutorial1_oscuro, tutorial1_degradado_rosa)
+        // y, si no existe, usa la imagen normal "<nombre>".
+        public Image ElegirImagen(string nombreBase)
+        {
+            string sufijo = nombre.ToLower().Replace(" ", "_");
+
+            object variante = Properties.Resources.ResourceManager.GetObject(nombreBase + "_" + sufijo);
+            if (variante is Image)
+            {
+                return (Image)variante;
+            }
+
+            return (Image)Properties.Resources.ResourceManager.GetObject(nombreBase);
+        }
     }
+
 }

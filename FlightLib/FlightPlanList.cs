@@ -15,6 +15,7 @@ namespace FlightLib
     {
         // ATRIBUTOS
         private List<FlightPlan> llistaVuelos = new List<FlightPlan>();
+        private List<ZonaRestringida> zonas = new List<ZonaRestringida>();
         private string erroresLectura = "";
 
         // CONSTRUCTOR
@@ -40,7 +41,10 @@ namespace FlightLib
         {
             return erroresLectura;
         }
-
+        public List<ZonaRestringida> GetZonas()
+        {
+            return zonas;
+        }
         private bool EsFlightLevelNumerico(string texto)
         {
             int i = 0;
@@ -218,6 +222,7 @@ namespace FlightLib
         public bool LeerDelFichero(string nombreFichero)
         {
             llistaVuelos.Clear();
+            zonas.Clear(); 
             erroresLectura = "";
 
             int numLinea = 0;
@@ -233,7 +238,12 @@ namespace FlightLib
                         if (linia.Trim() != "") // Solo si la línea no está vacía la procesamos
                         {
                             string[] trozos = linia.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                            if (trozos.Length != 7 && trozos.Length != 8)
+
+                            if (string.Equals(trozos[0], "ZONA", StringComparison.OrdinalIgnoreCase))  
+                            {
+                                LeerLineaZona(trozos, numLinea);
+                            }
+                            else if (trozos.Length != 7 && trozos.Length != 8)
                             {
                                 erroresLectura = erroresLectura + "Linea " + numLinea + ": tiene " + trozos.Length + " datos en vez de 7 u 8.\n";
                             }
@@ -290,30 +300,92 @@ namespace FlightLib
             {
                 erroresLectura = "No se encuentra el fichero " + nombreFichero;
             }
-
             catch (Exception)
             {
                 erroresLectura = "No se puede leer el fichero " + nombreFichero;
             }
-            if(erroresLectura != "")
 
+            if (erroresLectura != "")
             {
                 llistaVuelos.Clear();
+                zonas.Clear(); 
                 return false;
             }
             return true;
         }
+        // Formato: ZONA centroX centroY radio margen FLmin FLmax nombre (el nombre puede tener espacios)
+        private void LeerLineaZona(string[] trozos, int numLinea)
+        {
+            if (trozos.Length < 8)
+            {
+                erroresLectura = erroresLectura + "Linea " + numLinea + ": una zona necesita ZONA, 6 numeros y un nombre.\n";
+                return;
+            }
+
+            try
+            {
+                double centroX = Convert.ToDouble(trozos[1]);
+                double centroY = Convert.ToDouble(trozos[2]);
+                double radio = Convert.ToDouble(trozos[3]);
+                double margen = Convert.ToDouble(trozos[4]);
+                double flMinimo = Convert.ToDouble(trozos[5]);
+                double flMaximo = Convert.ToDouble(trozos[6]);
+                string nombre = string.Join(" ", trozos, 7, trozos.Length - 7);
+
+                if (radio <= 0)
+                {
+                    erroresLectura = erroresLectura + "Linea " + numLinea + ": el radio de la zona debe ser mayor que 0.\n";
+                }
+                else if (margen < 0)
+                {
+                    erroresLectura = erroresLectura + "Linea " + numLinea + ": el margen de la zona no puede ser negativo.\n";
+                }
+                else if (flMinimo < 0 || flMaximo > 600 || flMinimo > flMaximo)
+                {
+                    erroresLectura = erroresLectura + "Linea " + numLinea + ": los Flight Levels de la zona deben estar entre 0 y 600 y el minimo no puede superar al maximo.\n";
+                }
+                else
+                {
+                    zonas.Add(new ZonaRestringida(nombre, centroX, centroY, radio, margen, flMinimo, flMaximo));
+                }
+            }
+            catch (FormatException)
+            {
+                erroresLectura = erroresLectura + "Linea " + numLinea + ": hay texto donde deberia haber un numero en la zona.\n";
+            }
+        }
         // Guarda los vuelos de la lista en un fichero de texto
+        public void GuardarEnFichero(string nombreFichero, List<ZonaRestringida> zonasAGuardar)
+        {
+            using (StreamWriter W = new StreamWriter(nombreFichero))
+            {
+                foreach (FlightPlan vol in llistaVuelos)
+                {
+                    // Formato: ID PosXIni(NM) PosYIni(NM) PosXFin(NM) PosYFin(NM) FL Velocidad(kt) Compañia
+                    string linia = vol.GetId() + " " + vol.GetInitialPosition().GetX() + " " + vol.GetInitialPosition().GetY() + " " + vol.GetFinalPosition().GetX() + " " + vol.GetFinalPosition().GetY() + " " + ((int)vol.GetFlightLevel()).ToString("D3") + " " + vol.GetVelocidad() + " " + vol.GetCompany();
+                    W.WriteLine(linia);
+                }
+
+                if (zonasAGuardar != null)
+                {
+                    foreach (ZonaRestringida zona in zonasAGuardar)
+                    {
+                        string nombre = zona.GetNombre();
+                        if (string.IsNullOrWhiteSpace(nombre))
+                        {
+                            nombre = "ZONA-SIN-NOMBRE";   // sin nombre el fichero no se podría volver a leer
+                        }
+
+                        // Formato: ZONA CentroX CentroY Radio Margen FLmin FLmax Nombre
+                        string linia = "ZONA " + zona.GetCentroX() + " " + zona.GetCentroY() + " " + zona.GetRadio() + " " + zona.GetMargenSeguridad() + " " + zona.GetFlightLevelMinimo() + " " + zona.GetFlightLevelMaximo() + " " + nombre.Trim();
+                        W.WriteLine(linia);
+                    }
+                }
+            }
+        }
         public void GuardarEnFichero(string nombreFichero)
         {
-            StreamWriter W = new StreamWriter(nombreFichero);
-            foreach (FlightPlan vol in llistaVuelos)
-            {
-                // Formato: ID PosXIni(NM) PosYIni(NM) PosXFin(NM) PosYFin(NM) Velocidad(kt) Compañia
-                string linia = vol.GetId() + " " + vol.GetInitialPosition().GetX() + " " + vol.GetInitialPosition().GetY() + " " + vol.GetFinalPosition().GetX() + " " + vol.GetFinalPosition().GetY() + " " + ((int)vol.GetFlightLevel()).ToString("D3") + " " + vol.GetVelocidad() + " " + vol.GetCompany();
-                W.WriteLine(linia);
-            }
-            W.Close();
+            GuardarEnFichero(nombreFichero, null);
         }
 
         public void ObtenerContactoCompañia(string nombreCompañia, out string telefono, out string correo)

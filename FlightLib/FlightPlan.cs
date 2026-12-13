@@ -22,9 +22,12 @@ namespace FlightLib
         private bool tieneWaypoint = false;
         private Position destinoFinalOriginal = null;
         private List<Position> rutaRecorrida = new List<Position>();
-        private const double GRADIENTE_ASCENSO = 300.0;    // ≈ 2,8º
-        private const double GRADIENTE_DESCENSO = 320.0;   // ≈ 3º
-        private double flObjetivo;  
+        private double GRADIENTE_ASCENSO = 300.0;    // ≈ 2,8º
+        private double GRADIENTE_DESCENSO = 320.0;   // ≈ 3º
+        private double flObjetivo;
+        private double velocidadReal;                  
+        private double ACELERACION = 30.0;    
+        private double DECELERACION = 45.0;
 
         // CONSTRUCTOR
         public FlightPlan(string id, double cpx, double cpy, double fpx, double fpy, double velocidad, string company)
@@ -40,6 +43,7 @@ namespace FlightLib
             this.currentPosition = new Position(cpx, cpy, z);
             this.finalPosition = new Position(fpx, fpy, z);
             this.velocidad = velocidad;
+            this.velocidadReal = velocidad;
             this.initialvelocidad = velocidad;
             this.company = company;
             this.flObjetivo = flightLevel;
@@ -111,7 +115,47 @@ namespace FlightLib
         {
             return this.currentPosition.GetZ();
         }
+        public double GetVelocidadReal()
+        {
+            return this.velocidadReal;
+        }
 
+        public bool CambiandoVelocidad()
+        {
+            return Math.Abs(this.velocidad - this.velocidadReal) > 0.01;
+        }
+
+        // Acerca la velocidad real a la pedida según el tiempo transcurrido.
+        // Devuelve la velocidad media durante ese intervalo (para calcular la distancia recorrida).
+        private double ActualizarVelocidad(double tiempo)
+        {
+            double inicial = this.velocidadReal;
+            double diferencia = this.velocidad - inicial;
+
+            if (Math.Abs(diferencia) < 0.0001)
+            {
+                this.velocidadReal = this.velocidad;
+                return this.velocidadReal;
+            }
+
+            double ritmo = diferencia > 0 ? ACELERACION : DECELERACION;   // kt/min
+            double cambioMaximo = ritmo * tiempo;
+
+            if (cambioMaximo >= Math.Abs(diferencia))
+            {
+                this.velocidadReal = this.velocidad;
+            }
+            else if (diferencia > 0)
+            {
+                this.velocidadReal = inicial + cambioMaximo;
+            }
+            else
+            {
+                this.velocidadReal = inicial - cambioMaximo;
+            }
+
+            return (inicial + this.velocidadReal) / 2.0;
+        }
         public void SetCompany(string company)
         {
             this.company = company;
@@ -207,7 +251,10 @@ namespace FlightLib
                 return;
             }
 
-            double distancia = tiempo * this.velocidad / 60.0; // NM = min * kt / 60
+            // La velocidad real se va acercando a la pedida; usamos la media del intervalo
+            double velocidadMedia = ActualizarVelocidad(tiempo);
+
+            double distancia = tiempo * velocidadMedia / 60.0; // NM = min * kt / 60
             double coseno = dx / hipotenusa;
             double seno = dy / hipotenusa;
 
@@ -244,6 +291,7 @@ namespace FlightLib
                 this.finalPosition = new Position(this.destinoFinalOriginal.GetX(), this.destinoFinalOriginal.GetY(), this.destinoFinalOriginal.GetZ());
             }
             this.velocidad = this.initialvelocidad;
+            this.velocidadReal = this.initialvelocidad;
             this.tieneWaypoint = false;
             this.flObjetivo = this.initialPosition.GetFlightLevel();
         }
@@ -315,6 +363,7 @@ namespace FlightLib
             }
 
             copia.flObjetivo = this.flObjetivo;
+            copia.velocidadReal = this.velocidadReal;
             return copia;
         }
 
@@ -848,6 +897,7 @@ namespace FlightLib
             }
 
             this.flObjetivo = guardado.flObjetivo;
+            this.velocidadReal = guardado.velocidadReal;
         }
     }
 }

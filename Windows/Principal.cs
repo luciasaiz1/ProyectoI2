@@ -149,8 +149,14 @@ namespace Windows
                         }
                         i = i + 1;
                     }
-                    MessageBox.Show("Se han cargado " + listaVuelos.GetCount() + " vuelos correctamente desde el fichero!", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
+                    string mensaje = "Se han cargado " + listaVuelos.GetCount() + " vuelos correctamente desde el fichero!";
+
+                    if (listaVuelos.GetZonas().Count > 0)
+                    {
+                        mensaje = mensaje + "\nSe han cargado " + listaVuelos.GetZonas().Count + " zonas restringidas.";
+                    }
+                    MessageBox.Show(mensaje, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {

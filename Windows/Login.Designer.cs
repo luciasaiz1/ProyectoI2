@@ -36,8 +36,8 @@
             this.textBox_password = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.linkCambiarContrasena = new System.Windows.Forms.LinkLabel();
-            this.label3 = new System.Windows.Forms.Label();
             this.button_personalizar = new System.Windows.Forms.Button();
+            this.label2 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // button_registrar
@@ -117,25 +117,13 @@
             // linkCambiarContrasena
             // 
             this.linkCambiarContrasena.AutoSize = true;
-            this.linkCambiarContrasena.Location = new System.Drawing.Point(211, 205);
+            this.linkCambiarContrasena.Location = new System.Drawing.Point(215, 209);
             this.linkCambiarContrasena.Name = "linkCambiarContrasena";
             this.linkCambiarContrasena.Size = new System.Drawing.Size(149, 13);
             this.linkCambiarContrasena.TabIndex = 10;
             this.linkCambiarContrasena.TabStop = true;
             this.linkCambiarContrasena.Text = "¿Has olvidado tu contraseña?";
             this.linkCambiarContrasena.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkCambiarContrasena_LinkClicked);
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.BackColor = System.Drawing.Color.Transparent;
-            this.label3.Font = new System.Drawing.Font("Segoe UI Historic", 15F, System.Drawing.FontStyle.Bold);
-            this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(44)))), ((int)(((byte)(89)))));
-            this.label3.Location = new System.Drawing.Point(218, 40);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(140, 28);
-            this.label3.TabIndex = 11;
-            this.label3.Text = "Iniciar Sesión";
             // 
             // button_personalizar
             // 
@@ -152,14 +140,24 @@
             this.button_personalizar.UseVisualStyleBackColor = false;
             this.button_personalizar.Click += new System.EventHandler(this.button_personalizar_Click);
             // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold);
+            this.label2.Location = new System.Drawing.Point(206, 32);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(154, 28);
+            this.label2.TabIndex = 13;
+            this.label2.Text = "Inicio de sesión";
+            // 
             // Login
             // 
             this.AcceptButton = this.button_entrar;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(584, 402);
+            this.Controls.Add(this.label2);
             this.Controls.Add(this.button_personalizar);
-            this.Controls.Add(this.label3);
             this.Controls.Add(this.linkCambiarContrasena);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.textBox_password);
@@ -191,7 +189,7 @@
         private System.Windows.Forms.TextBox textBox_password;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.LinkLabel linkCambiarContrasena;
-        private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button button_personalizar;
+        private System.Windows.Forms.Label label2;
     }
 }

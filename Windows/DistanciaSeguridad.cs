@@ -25,9 +25,9 @@ namespace Windows
             label1.Text = "Distancia de seguridad (NM)";
             label2.Text = "Tiempo de ciclo (min)";
             label5.Text = "(3 ≤ valor ≤ 50)";
-            label6.Text = "(1 ≤ valor ≤ 60)";
-            this.textBox_distancia.Text = distancia.ToString(CultureInfo.InvariantCulture);
-            this.textBox_tiempoCiclo.Text = ciclo.ToString(CultureInfo.InvariantCulture);
+            label6.Text = "(1 ≤ valor ≤ 20)";
+            this.num_distancia.Text = distancia.ToString(CultureInfo.InvariantCulture);
+            this.num_tiempoCiclo.Text = ciclo.ToString(CultureInfo.InvariantCulture);
 
             estilo.AplicarATodo(this);
         }
@@ -54,10 +54,10 @@ namespace Windows
         {
             try
             {
-                double distancia = LeerNumero(textBox_distancia.Text);
-                double ciclo = LeerNumero(textBox_tiempoCiclo.Text);
+                double distancia = LeerNumero(num_distancia.Text);
+                double ciclo = LeerNumero(num_tiempoCiclo.Text);
 
-                if ((distancia >= 3 && distancia <= 50) && (ciclo >= 1 && ciclo <= 60))
+                if ((distancia >= 3 && distancia <= 50) && (ciclo >= 1 && ciclo <= 20))
                 {
                     this.distanciaSeguridad = distancia;
                     this.tiempoCiclo = ciclo;
@@ -66,7 +66,7 @@ namespace Windows
                 }
                 else
                 {
-                    MessageBox.Show("La distancia de seguridad ha de ser un número entre 3 y 50 NM, y el tiempo de ciclo ha de ser un número entre 1 y 60 minutos.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("La distancia de seguridad ha de ser un número entre 3 y 50 NM, y el tiempo de ciclo ha de ser un número entre 1 y 20 minutos.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (FormatException)
@@ -79,7 +79,7 @@ namespace Windows
         private void button_predeterminado_Click(object sender, EventArgs e)
         {
             distanciaSeguridad = 5;
-            tiempoCiclo = 5;
+            tiempoCiclo = 1;
             this.DialogResult = DialogResult.OK;
             this.Close();   // Cerrar el formulario y volver al menú principal
         }
