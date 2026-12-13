@@ -281,12 +281,15 @@
     <Content Include="Resources\ryanair.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\rápido_cielo.png" />
+    <Content Include="Resources\rápido_degradado_rosa.png" />
     <Content Include="Resources\swiss.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Resources\tap.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\tutorial3.png" />
     <Content Include="Resources\vueling.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
