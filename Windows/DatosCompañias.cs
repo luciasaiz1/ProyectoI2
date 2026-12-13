@@ -10,6 +10,7 @@ namespace Windows
     {
         private FlightPlanList listaVuelos;
         public bool CambioGuardado;
+        private Estilo estilo = new Estilo();
 
         public DatosCompañias(FlightPlanList vuelos)
         {
@@ -27,6 +28,7 @@ namespace Windows
             dataGridView_compañias.CellClick +=dataGridView_compañias_CellClick;
 
             CargarCompañias();
+            estilo.AplicarATodo(this);
         }
 
         private void CargarCompañias()

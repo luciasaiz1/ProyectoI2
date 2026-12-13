@@ -15,7 +15,8 @@ namespace Windows
         string compañia;
         string telefono;
         string correo;
-
+        private Estilo estilo = new Estilo();
+        
         public void SetInfo(string nombre, string tel, string mail)
         {
             this.compañia = nombre;
@@ -42,6 +43,8 @@ namespace Windows
 
             if (this.correo != "" && this.correo != null)
                 textBox_correo.Text = this.correo;
+
+            estilo.AplicarATodo(this);
         }
 
         private void button_cambiar_Click(object sender, EventArgs e)

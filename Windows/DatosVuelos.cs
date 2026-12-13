@@ -50,7 +50,7 @@ namespace Windows
             }
 
             dataGridView_vuelos.CellClick += dataGridView_vuelos_CellClick;
-            new Estilo().AplicarATodo(this);
+            estilo.AplicarATodo(this);
         }
 
         // MÉTODOS

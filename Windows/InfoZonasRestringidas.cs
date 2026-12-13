@@ -13,6 +13,8 @@ namespace Windows
 {
     public partial class InfoZonasRestringidas : Form
     {
+        private Estilo estilo = new Estilo();
+     
         private List<ZonaRestringida> zonas;
         private double maxX;
         private double maxY;
@@ -43,8 +45,9 @@ namespace Windows
 
   
             buttonAnadir.Click += buttonAnadir_Click;
+            estilo.AplicarATodo(this);
 
-            CargarTabla();
+        CargarTabla();
         }
 
         // MÉTODOS

@@ -14,6 +14,7 @@ namespace Windows
 {
     public partial class InfoCompañia : Form
     {
+        private Estilo estilo = new Estilo();
         private FlightPlan plan;
         string rutaLogo = "";
         string compañia;
@@ -45,6 +46,7 @@ namespace Windows
         {
             InitializeComponent();
             button_logo.Text = "Cambiar logo";
+            estilo.AplicarATodo(this);
         }
         private void CargarLogoGuardado(string nombreCompañia)
         {

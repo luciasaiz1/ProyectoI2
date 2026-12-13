@@ -16,8 +16,9 @@ namespace Windows
         // ATRIBUTOS
         private double distanciaSeguridad;
         private double tiempoCiclo;
+        private Estilo estilo = new Estilo();
 
-        // CONSTRUCTOR
+       // CONSTRUCTOR
         public DistanciaSeguridad(double distancia, double ciclo)
         {
             InitializeComponent();
@@ -27,6 +28,8 @@ namespace Windows
             label6.Text = "(1 ≤ valor ≤ 50)";
             this.textBox_distancia.Text = distancia.ToString(CultureInfo.InvariantCulture);
             this.textBox_tiempoCiclo.Text = ciclo.ToString(CultureInfo.InvariantCulture);
+
+            estilo.AplicarATodo(this);
         }
 
         // MÉTODOS

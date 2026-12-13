@@ -14,6 +14,8 @@ namespace Windows
 {
     public partial class DistanciaVuelo : Form
     {
+
+        private Estilo estilo = new Estilo();
         // CONSTRUCTOR
         public DistanciaVuelo(FlightPlan vuelo, FlightPlanList lista)
         {
@@ -21,15 +23,17 @@ namespace Windows
             this.Text = "Distancia del vuelo " + vuelo.GetId();
             label_distancia.Text = "Distancias al vuelo " + vuelo.GetId() + " (NM)";
 
-            dataGridView_vuelos.ReadOnly = true; 
-            dataGridView_vuelos.AllowUserToAddRows = false; 
+            dataGridView_vuelos.ReadOnly = true;
+            dataGridView_vuelos.AllowUserToAddRows = false;
             dataGridView_vuelos.ColumnCount = 3;
-            dataGridView_vuelos.RowCount = lista.GetCount(); 
+            dataGridView_vuelos.RowCount = lista.GetCount();
             dataGridView_vuelos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
 
             dataGridView_vuelos.Columns[0].HeaderText = "Identificador";
             dataGridView_vuelos.Columns[1].HeaderText = "Compañía";
-            dataGridView_vuelos.Columns[2].HeaderText = "Distancia (NM)";
+            dataGridView_vuelos.Columns[2].HeaderText = "Distancia (NM)"; 
+
+            estilo.AplicarATodo(this);
 
             for (int i = 0; i < lista.GetCount(); i++)
             {

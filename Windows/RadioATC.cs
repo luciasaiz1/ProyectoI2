@@ -1,16 +1,9 @@
-﻿using FlightLib;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
-using System.Linq;
-using System.Security.Policy;
 using System.Speech.Synthesis;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using Windows;
+using FlightLib;
 
 namespace Windows
 {
@@ -21,8 +14,8 @@ namespace Windows
     // - Permite dar órdenes a los vuelos de dos formas:
     //     1) ORDEN RÁPIDA: eligiendo vuelo, tipo de orden y valor con desplegables (para principiantes)
     //     2) ESCRIBIENDO: "IB101 SPEED 150" o "IB101 FL 300" (como un controlador real)
-    // El formulario se crea todo por código (no tiene Designer).
-    public class RadioATC : Form
+    // Los controles están en RadioATC.Designer.cs (se pueden editar con el diseñador de Visual Studio).
+    public partial class RadioATC : Form
     {
         // ATRIBUTOS
         private FlightPlanList vuelos;                  // Lista de vuelos del simulador (la misma, no una copia)
@@ -39,25 +32,16 @@ namespace Windows
         private const string TEXTO_GUIA = "O ESCRIBE AQUÍ, EJ: IB101 SPEED 150";
         private bool mostrandoGuia = false;
 
-        // Controles de la ventana
-        private Label label_ayuda = new Label();
-        private Button button_ayuda = new Button();
-        private ListBox listBox_registro = new ListBox();
-        private ComboBox comboBox_vuelo = new ComboBox();
-        private ComboBox comboBox_accion = new ComboBox();
-        private NumericUpDown numericUpDown_valor = new NumericUpDown();
-        private Button button_ordenRapida = new Button();
-        private TextBox textBox_comando = new TextBox();
-        private Button button_enviar = new Button();
-        private CheckBox checkBox_voz = new CheckBox();
-
         // CONSTRUCTOR
         public RadioATC(FlightPlanList vuelos, Action alCambiarVuelo)
         {
+            InitializeComponent();   // crea los controles (RadioATC.Designer.cs)
+
             this.vuelos = vuelos;
             this.alCambiarVuelo = alCambiarVuelo;
 
-            CrearControles();
+            comboBox_accion.SelectedIndex = 0;   // "Cambiar velocidad (kt)"
+            PonerTextoGuia();
             RellenarVuelos();
             MostrarBienvenida();
             ElegirVozInglesa();
@@ -66,146 +50,6 @@ namespace Windows
         }
 
         // MÉTODOS
-
-        // ---------- CREAR LA VENTANA ----------
-
-        private void CrearControles()
-        {
-            this.Text = "Radio ATC - Frecuencia de control";
-            this.Size = new Size(640, 500);
-            this.MinimumSize = new Size(560, 380);
-            this.BackColor = Color.FromArgb(25, 25, 30);
-            this.FormBorderStyle = FormBorderStyle.SizableToolWindow;
-            this.StartPosition = FormStartPosition.Manual;
-
-            // ===== ARRIBA: explicación corta + botón de ayuda =====
-            Panel panel_superior = new Panel();
-            panel_superior.Dock = DockStyle.Top;
-            panel_superior.Height = 46;
-            panel_superior.Padding = new Padding(6, 4, 6, 4);
-
-            label_ayuda.Dock = DockStyle.Fill;
-            label_ayuda.ForeColor = Color.White;
-            label_ayuda.Font = new Font("Segoe UI", 9F);
-            label_ayuda.Text = "Tú eres el controlador aéreo. La radio te avisa de los conflictos\r\ny tú das órdenes a los aviones para separarlos.";
-
-            button_ayuda.Dock = DockStyle.Right;
-            button_ayuda.Width = 90;
-            button_ayuda.Text = "? Cómo se usa";
-            button_ayuda.BackColor = Color.SteelBlue;
-            button_ayuda.ForeColor = Color.White;
-            button_ayuda.FlatStyle = FlatStyle.Flat;
-            button_ayuda.Click += button_ayuda_Click;
-
-            panel_superior.Controls.Add(label_ayuda);
-            panel_superior.Controls.Add(button_ayuda);
-
-            // ===== CENTRO: registro de mensajes con colores =====
-            listBox_registro.Dock = DockStyle.Fill;
-            listBox_registro.BackColor = Color.Black;
-            listBox_registro.Font = new Font("Consolas", 10F);
-            listBox_registro.BorderStyle = BorderStyle.None;
-            listBox_registro.HorizontalScrollbar = true;
-            listBox_registro.SelectionMode = SelectionMode.None;       // es solo para leer
-            listBox_registro.DrawMode = DrawMode.OwnerDrawFixed;       // nosotros pintamos cada línea (para los colores)
-            listBox_registro.ItemHeight = 18;
-            listBox_registro.DrawItem += listBox_registro_DrawItem;
-
-            // ===== ABAJO: dos filas para dar órdenes =====
-            TableLayoutPanel tabla_inferior = new TableLayoutPanel();
-            tabla_inferior.Dock = DockStyle.Bottom;
-            tabla_inferior.Height = 86;
-            tabla_inferior.ColumnCount = 1;
-            tabla_inferior.RowCount = 2;
-            tabla_inferior.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
-            tabla_inferior.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
-            tabla_inferior.BackColor = Color.FromArgb(40, 40, 48);
-
-            // Fila 1: ORDEN RÁPIDA con desplegables (no hace falta saber escribir comandos)
-            FlowLayoutPanel fila_rapida = new FlowLayoutPanel();
-            fila_rapida.Dock = DockStyle.Fill;
-            fila_rapida.Padding = new Padding(4, 6, 4, 0);
-            fila_rapida.WrapContents = false;
-
-            Label label_orden = new Label();
-            label_orden.Text = "Orden rápida:";
-            label_orden.ForeColor = Color.White;
-            label_orden.AutoSize = true;
-            label_orden.Margin = new Padding(3, 7, 3, 0);
-
-            comboBox_vuelo.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox_vuelo.Width = 95;
-            comboBox_vuelo.SelectedIndexChanged += comboBox_vuelo_SelectedIndexChanged;
-            comboBox_vuelo.DropDown += comboBox_vuelo_DropDown;
-
-            comboBox_accion.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox_accion.Width = 150;
-            comboBox_accion.Items.Add("Cambiar velocidad (kt)");
-            comboBox_accion.Items.Add("Cambiar nivel (FL)");
-            comboBox_accion.SelectedIndex = 0;
-            comboBox_accion.SelectedIndexChanged += comboBox_accion_SelectedIndexChanged;
-
-            numericUpDown_valor.Width = 75;
-            numericUpDown_valor.Minimum = (decimal)VELOCIDAD_MIN;
-            numericUpDown_valor.Maximum = (decimal)VELOCIDAD_MAX;
-            numericUpDown_valor.Increment = 10;
-
-            button_ordenRapida.Text = "Enviar orden";
-            button_ordenRapida.Width = 100;
-            button_ordenRapida.Height = 27;
-            button_ordenRapida.BackColor = Color.SeaGreen;
-            button_ordenRapida.ForeColor = Color.White;
-            button_ordenRapida.FlatStyle = FlatStyle.Flat;
-            button_ordenRapida.Click += button_ordenRapida_Click;
-
-            fila_rapida.Controls.Add(label_orden);
-            fila_rapida.Controls.Add(comboBox_vuelo);
-            fila_rapida.Controls.Add(comboBox_accion);
-            fila_rapida.Controls.Add(numericUpDown_valor);
-            fila_rapida.Controls.Add(button_ordenRapida);
-
-            // Fila 2: ESCRIBIR la orden como un controlador real + activar/desactivar voz
-            Panel fila_texto = new Panel();
-            fila_texto.Dock = DockStyle.Fill;
-            fila_texto.Padding = new Padding(6, 4, 6, 6);
-
-            textBox_comando.Dock = DockStyle.Fill;
-            textBox_comando.Font = new Font("Consolas", 11F);
-            textBox_comando.CharacterCasing = CharacterCasing.Upper;   // así ib101 e IB101 son lo mismo
-            textBox_comando.KeyDown += textBox_comando_KeyDown;
-            textBox_comando.Enter += textBox_comando_Enter;
-            textBox_comando.Leave += textBox_comando_Leave;
-
-            button_enviar.Dock = DockStyle.Right;
-            button_enviar.Width = 90;
-            button_enviar.Text = "Transmitir";
-            button_enviar.BackColor = Color.IndianRed;
-            button_enviar.ForeColor = Color.White;
-            button_enviar.FlatStyle = FlatStyle.Flat;
-            button_enviar.Click += button_enviar_Click;
-
-            checkBox_voz.Dock = DockStyle.Right;
-            checkBox_voz.Width = 60;
-            checkBox_voz.Text = "Voz";
-            checkBox_voz.ForeColor = Color.White;
-            checkBox_voz.Checked = true;
-            checkBox_voz.CheckedChanged += checkBox_voz_CheckedChanged;
-
-            fila_texto.Controls.Add(textBox_comando);
-            fila_texto.Controls.Add(checkBox_voz);
-            fila_texto.Controls.Add(button_enviar);
-
-            tabla_inferior.Controls.Add(fila_rapida, 0, 0);
-            tabla_inferior.Controls.Add(fila_texto, 0, 1);
-
-            // El orden importa con Dock: primero el que ocupa el resto (Fill)
-            this.Controls.Add(listBox_registro);
-            this.Controls.Add(tabla_inferior);
-            this.Controls.Add(panel_superior);
-
-            PonerTextoGuia();
-            this.FormClosing += RadioATC_FormClosing;
-        }
 
         // Mensajes iniciales para alguien que nunca ha usado la radio
         private void MostrarBienvenida()
@@ -225,7 +69,7 @@ namespace Windows
             AgregarLinea("");
         }
 
-        // Elige una voz (mejor en inglés) y escribe en el registro qué voz se usa o qué falla
+        // Elige una voz y escribe en el registro qué voz se usa o qué falla
         private void ElegirVozInglesa()
         {
             try
@@ -309,7 +153,6 @@ namespace Windows
             numericUpDown_valor.Value = (decimal)Math.Round(Math.Max(min, Math.Min(max, actual)));
         }
 
-        // ---------- MENSAJES ----------
 
         // Añade una línea al registro y baja hasta ella
         private void AgregarLinea(string texto)
@@ -401,12 +244,12 @@ namespace Windows
             }
         }
 
-        // ---------- ÓRDENES ----------
+     
 
         // Lee el texto escrito, lo interpreta y lo aplica al vuelo correspondiente
         private void ProcesarComando(string texto)
         {
-            // Separamos por espacios: "IB101 SPEED 150" -> ["IB101", "SPEED", "150"]
+            // Separamos por espacios: "IB101 SPEED 150"
             string[] partes = texto.Trim().ToUpper().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
             if (partes.Length != 3)
@@ -420,7 +263,7 @@ namespace Windows
             string accion = partes[1];
             string textoValor = partes[2];
 
-            // 1) ¿Existe el vuelo?
+            // confirmar que el vuelo existe
             FlightPlan vuelo = BuscarVuelo(callsign);
             if (vuelo == null)
             {
@@ -429,7 +272,7 @@ namespace Windows
                 return;
             }
 
-            // 2) ¿El valor es un número? (acepta 150, 150.5 y 150,5)
+            //si El valor es un número acepta 150, 150.5 y 150,5 por ejemplo
             double valor;
             if (!double.TryParse(textoValor.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out valor))
             {
@@ -438,7 +281,6 @@ namespace Windows
                 return;
             }
 
-            // 3) ¿Qué orden es?
             if (accion == "SPEED" || accion == "SPD" || accion == "VELOCIDAD")
             {
                 CambiarVelocidad(vuelo, valor);
@@ -457,7 +299,7 @@ namespace Windows
         // Devuelve el vuelo con ese ID, o null si no existe
         private FlightPlan BuscarVuelo(string callsign)
         {
-            if (callsign == null)
+            if (callsign == null || vuelos == null)
             {
                 return null;
             }
@@ -507,7 +349,6 @@ namespace Windows
             alCambiarVuelo();
         }
 
-        // ---------- TEXTO GUÍA EN GRIS ----------
 
         private void PonerTextoGuia()
         {
@@ -534,9 +375,8 @@ namespace Windows
             PonerTextoGuia();
         }
 
-        // ---------- EVENTOS ----------
 
-        // Orden rápida: construimos el mismo texto que escribiría un controlador y lo procesamos igual
+        // construimos el mismo texto que escribiría un controlador y lo procesamos igual
         private void button_ordenRapida_Click(object sender, EventArgs e)
         {
             string id = comboBox_vuelo.SelectedItem as string;
@@ -613,7 +453,7 @@ namespace Windows
                 "Ayuda - Radio ATC", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // Si se desactiva la voz, se calla lo que estaba diciendo
+        // Si se desactiva la voz, ya no se escucha lo que estaba diciendo
         private void checkBox_voz_CheckedChanged(object sender, EventArgs e)
         {
             if (!checkBox_voz.Checked)

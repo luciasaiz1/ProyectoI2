@@ -15,7 +15,8 @@ namespace Windows
     {
         // ATRIBUTOS
         private FlightPlan plan;
-
+        private Estilo estilo = new Estilo();
+       
         // CONSTRUCTOR
         public InfoVuelo(FlightPlan plan)
         {
@@ -61,7 +62,7 @@ namespace Windows
             }
 
             this.Text = "Vuelo " + plan.GetId();
-            new Estilo().AplicarATodo(this);
+            estilo.AplicarATodo(this);
         }
         // MÉTODOS
         // Comunicación entre forms

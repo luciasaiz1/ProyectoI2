@@ -17,13 +17,15 @@ namespace Windows
     {
         // ATRIBUTO
         private GestionUsuarios gestion;
+        private Estilo estilo = new Estilo(); 
 
         // CONSTRUCTOR
         public CambiarPassword(GestionUsuarios gestion)
         {
             InitializeComponent();
             this.gestion = gestion;
-            new Estilo().AplicarATodo(this);
+            estilo.AplicarATodo(this);
+
         }
 
         // MÉTODO

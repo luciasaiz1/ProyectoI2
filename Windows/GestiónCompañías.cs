@@ -13,10 +13,12 @@ namespace Windows
 {
     public partial class GestiónCompañías : Form
     {
+        private Estilo estilo = new Estilo();
         public GestiónCompañías()
         {
             InitializeComponent();
             MostrarTodasLasCompañias();
+            estilo.AplicarATodo(this);
         }
 
         private void MostrarTodasLasCompañias()

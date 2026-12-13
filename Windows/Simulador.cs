@@ -78,7 +78,7 @@ namespace Windows
 
             // Radio ATC: se crea aquí y se muestra cuando el simulador ya está en pantalla (evento Shown)
             radio = new RadioATC(llistaVuelos, RadioCambioVuelo);
-            menuStrip1.Items.Add("Radio ATC", null, radioATCToolStripMenuItem_Click);
+          
             this.Shown += Simulador_Shown;
 
             AplicarVectoringZonas();
@@ -2297,6 +2297,11 @@ namespace Windows
 
             // Redibujamos las trayectorias y las zonas
             pictureBox_espacioAereo.Invalidate();
+        }
+
+        private void radioATCToolStripMenuItem_DropDownOpened(object sender, EventArgs e)
+        {
+
         }
     }
 }

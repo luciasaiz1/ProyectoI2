@@ -14,6 +14,8 @@ namespace Windows
 {
     public partial class FlightPlanAdder : Form
     {
+        private Estilo estilo = new Estilo();
+        
         // ATRIBUTOS
         FlightPlanList listaPlanes = new FlightPlanList();
         FlightPlan plan1;
@@ -23,7 +25,7 @@ namespace Windows
         public FlightPlanAdder()
         {
             InitializeComponent();
-            new Estilo().AplicarATodo(this);
+            estilo.AplicarATodo(this);
         }
         // MÉTODOS
         // Comunicación entre forms

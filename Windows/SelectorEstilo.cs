@@ -6,88 +6,31 @@ using System.Windows.Forms;
 namespace Windows
 {
     // Ventana para elegir el estilo visual de la aplicación.
-    // Muestra una tarjeta de vista previa por cada tema; el usuario hace click en una y pulsa "Aplicar".
-    // El formulario se crea todo por código (no tiene Designer).
-    public class SelectorEstilo : Form
+    // Muestra vista previa por cada tema; el usuario hace click en una y pulsa "Aplicar".
+    // Los controles están en SelectorEstilo.Designer.cs.
+    public partial class SelectorEstilo : Form
     {
         // ATRIBUTOS
         private Estilo estiloActual = new Estilo();
         private string temaElegido;
         private List<Panel> tarjetas = new List<Panel>();
 
-        private FlowLayoutPanel panel_tarjetas = new FlowLayoutPanel();
-        private Label label_titulo = new Label();
-        private Button button_aplicar = new Button();
-        private Button button_cancelar = new Button();
 
         // CONSTRUCTOR
         public SelectorEstilo()
         {
-            temaElegido = estiloActual.GetNombre();
-            CrearControles();
+            InitializeComponent(); 
+
+            // Guardamos las tarjetas (una por tema) para poder repintarlas al elegir una
+            foreach (Control c in panel_tarjetas.Controls)
+            {
+                tarjetas.Add((Panel)c);
+            }
+
             estiloActual.AplicarATodo(this);
         }
 
         // MÉTODOS
-
-        private void CrearControles()
-        {
-            this.Text = "Personalizar estilo";
-            this.ClientSize = new Size(880, 330);
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.StartPosition = FormStartPosition.CenterParent;
-
-            label_titulo.Text = "Elige el estilo de la aplicación:";
-            label_titulo.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            label_titulo.BackColor = Color.Transparent;
-            label_titulo.AutoSize = true;
-            label_titulo.Location = new Point(20, 15);
-
-            panel_tarjetas.Location = new Point(15, 60);
-            panel_tarjetas.Size = new Size(850, 190);
-            panel_tarjetas.BackColor = Color.Transparent;
-
-            Estilo nombres = new Estilo("Claro");
-            foreach (string tema in nombres.GetNombresTemas())
-            {
-                Panel tarjeta = CrearTarjeta(tema);
-                tarjetas.Add(tarjeta);
-                panel_tarjetas.Controls.Add(tarjeta);
-            }
-
-            button_aplicar.Text = "Aplicar";
-            button_aplicar.Size = new Size(140, 40);
-            button_aplicar.Location = new Point(560, 270);
-            button_aplicar.BackColor = Color.FromArgb(15, 44, 89);   // se convierte en el color de acento del tema
-            button_aplicar.ForeColor = Color.White;
-            button_aplicar.Click += button_aplicar_Click;
-
-            button_cancelar.Text = "Cancelar";
-            button_cancelar.Size = new Size(140, 40);
-            button_cancelar.Location = new Point(715, 270);
-            button_cancelar.BackColor = Color.White;
-            button_cancelar.Click += button_cancelar_Click;
-
-            this.Controls.Add(label_titulo);
-            this.Controls.Add(panel_tarjetas);
-            this.Controls.Add(button_aplicar);
-            this.Controls.Add(button_cancelar);
-        }
-
-        // Crea la tarjeta de vista previa de un tema (un mini formulario pintado con sus colores)
-        private Panel CrearTarjeta(string tema)
-        {
-            Panel tarjeta = new Panel();
-            tarjeta.Size = new Size(155, 175);
-            tarjeta.Margin = new Padding(6);
-            tarjeta.Tag = tema;                 // guardamos el nombre del tema en la tarjeta
-            tarjeta.Cursor = Cursors.Hand;
-            tarjeta.Paint += tarjeta_Paint;
-            tarjeta.Click += tarjeta_Click;
-            return tarjeta;
-        }
 
         private void tarjeta_Paint(object sender, PaintEventArgs e)
         {
