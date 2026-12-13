@@ -44,7 +44,7 @@
             this.label2.BackColor = System.Drawing.Color.Transparent;
             this.label2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.label2.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(194, 40);
+            this.label2.Location = new System.Drawing.Point(196, 40);
             this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(105, 31);
@@ -57,7 +57,7 @@
             this.textBox_distancia.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox_distancia.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.textBox_distancia.Location = new System.Drawing.Point(68, 87);
-            this.textBox_distancia.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_distancia.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_distancia.Name = "textBox_distancia";
             this.textBox_distancia.Size = new System.Drawing.Size(81, 22);
             this.textBox_distancia.TabIndex = 2;
@@ -67,7 +67,7 @@
             this.textBox_tiempoCiclo.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox_tiempoCiclo.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
             this.textBox_tiempoCiclo.Location = new System.Drawing.Point(208, 87);
-            this.textBox_tiempoCiclo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_tiempoCiclo.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_tiempoCiclo.Name = "textBox_tiempoCiclo";
             this.textBox_tiempoCiclo.Size = new System.Drawing.Size(81, 22);
             this.textBox_tiempoCiclo.TabIndex = 3;
@@ -79,7 +79,7 @@
             this.button_aceptar.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button_aceptar.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
             this.button_aceptar.Location = new System.Drawing.Point(77, 148);
-            this.button_aceptar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_aceptar.Margin = new System.Windows.Forms.Padding(2);
             this.button_aceptar.Name = "button_aceptar";
             this.button_aceptar.Size = new System.Drawing.Size(190, 25);
             this.button_aceptar.TabIndex = 4;
@@ -94,7 +94,7 @@
             this.button_predeterminado.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.button_predeterminado.ForeColor = System.Drawing.Color.Snow;
             this.button_predeterminado.Location = new System.Drawing.Point(77, 188);
-            this.button_predeterminado.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_predeterminado.Margin = new System.Windows.Forms.Padding(2);
             this.button_predeterminado.Name = "button_predeterminado";
             this.button_predeterminado.Size = new System.Drawing.Size(190, 25);
             this.button_predeterminado.TabIndex = 5;
@@ -147,10 +147,10 @@
             this.label6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.label6.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label6.ForeColor = System.Drawing.SystemColors.ControlDark;
-            this.label6.Location = new System.Drawing.Point(207, 111);
+            this.label6.Location = new System.Drawing.Point(197, 111);
             this.label6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(82, 20);
+            this.label6.Size = new System.Drawing.Size(104, 20);
             this.label6.TabIndex = 10;
             this.label6.Text = "(1≤ valor ≤60)";
             this.label6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -171,7 +171,7 @@
             this.Controls.Add(this.textBox_distancia);
             this.Controls.Add(this.label2);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.MinimizeBox = false;
             this.Name = "DistanciaSeguridad";
             this.Text = "Parámetros de simulación";
