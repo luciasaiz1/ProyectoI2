@@ -54,13 +54,19 @@ namespace Windows
 
         private void button1_insertar_Click(object sender, EventArgs e)
         {
-            string nombre = textBox_nombre.Text;
-            string telefono = textBox_telefono.Text;
-            string correo = textBox_correo.Text;
+            string nombre = textBox_nombre.Text.Trim();
+            string telefono = textBox_telefono.Text.Trim();
+            string correo = textBox_correo.Text.Trim();
 
             if (nombre == "")
             {
                 MessageBox.Show("Escribe el nombre de la compañía.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (telefono.Length != 9 || !telefono.All(char.IsDigit))
+            {
+                MessageBox.Show("El teléfono debe tener exactamente 9 números.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -94,15 +100,11 @@ namespace Windows
 
         private void button_borrar_Click(object sender, EventArgs e)
         {
-            string nombre = textBox_nombre2.Text;
-            if (nombre == "" && dataGridView_compañías.CurrentRow != null)
-            {
-                nombre = dataGridView_compañías.CurrentRow.Cells["nombre"].Value.ToString();
-            }
+            string nombre = textBox_nombre2.Text.Trim();
 
             if (nombre == "")
             {
-                MessageBox.Show("Selecciona o escribe el nombre de la compañía a eliminar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Debes escribir el nombre de la compañía a eliminar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

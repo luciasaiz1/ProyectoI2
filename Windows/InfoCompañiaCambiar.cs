@@ -49,9 +49,19 @@ namespace Windows
 
         private void button_cambiar_Click(object sender, EventArgs e)
         {
-            compañia = textBox_compañia.Text;
-            telefono = textBox_telefono.Text;
-            correo = textBox_correo.Text;
+            string nuevoNombre = textBox_compañia.Text.Trim();
+            string nuevoTelefono = textBox_telefono.Text.Trim();
+            string nuevoCorreo = textBox_correo.Text.Trim();
+
+            if (nuevoTelefono.Length != 9 || !nuevoTelefono.All(char.IsDigit))
+            {
+                MessageBox.Show("El teléfono debe tener exactamente 9 números.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            compañia = nuevoNombre;
+            telefono = nuevoTelefono;
+            correo = nuevoCorreo;
 
             this.DialogResult = DialogResult.OK;
             this.Close();

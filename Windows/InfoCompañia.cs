@@ -21,6 +21,7 @@ namespace Windows
         string telefono;
         string correo;
         public bool CambioGuardado;
+
         public InfoCompañia(FlightPlan plan) : this()
         {
             this.plan = plan;
@@ -48,6 +49,36 @@ namespace Windows
             button_logo.Text = "Cambiar logo";
             estilo.AplicarATodo(this);
         }
+
+        private void MostrarImagenSinBloquear(string ruta)
+        {
+            if (pictureBox_logo.Image != null)
+            {
+                Image anterior = pictureBox_logo.Image;
+                pictureBox_logo.Image = null;
+                anterior.Dispose();
+            }
+
+            pictureBox_logo.ImageLocation = null;
+            pictureBox_logo.SizeMode = PictureBoxSizeMode.Zoom;
+
+            if (string.IsNullOrWhiteSpace(ruta))
+                return;
+
+            string rutaResuelta = Path.IsPathRooted(ruta)
+                ? ruta
+                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ruta);
+
+            if (!File.Exists(rutaResuelta))
+                return;
+
+            byte[] bytesImagen = File.ReadAllBytes(rutaResuelta);
+            using (MemoryStream ms = new MemoryStream(bytesImagen))
+            using (Image imgTemp = Image.FromStream(ms))
+            {
+                pictureBox_logo.Image = new Bitmap(imgTemp);
+            }
+        }
         private void CargarLogoGuardado(string nombreCompañia)
         {
             GestionCompañias gestion = new GestionCompañias();
@@ -66,12 +97,10 @@ namespace Windows
 
                     string rutaGuardada =fila["logo"].ToString();
 
-                    if (!string.IsNullOrWhiteSpace(rutaGuardada) &&
-                        File.Exists(rutaGuardada))
+                    if (!string.IsNullOrWhiteSpace(rutaGuardada))
                     {
                         rutaLogo = rutaGuardada;
-                        pictureBox_logo.SizeMode =PictureBoxSizeMode.Zoom;
-                        pictureBox_logo.ImageLocation = rutaLogo;
+                        MostrarImagenSinBloquear(rutaLogo);
                     }
 
                     break;
@@ -93,27 +122,51 @@ namespace Windows
             if (buscador.ShowDialog() != DialogResult.OK)
                 return;
 
-            rutaLogo = buscador.FileName;
+            string origenSeleccionado = buscador.FileName;
 
-            pictureBox_logo.SizeMode =PictureBoxSizeMode.Zoom;
-            pictureBox_logo.ImageLocation = rutaLogo;
+            if (pictureBox_logo.Image != null)
+            {
+                Image anterior = pictureBox_logo.Image;
+                pictureBox_logo.Image = null;
+                anterior.Dispose();
+            }
+
+            string carpetaLogos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logos");
+            Directory.CreateDirectory(carpetaLogos);
+
+            string extension = Path.GetExtension(origenSeleccionado);
+            string nombreSeguro = string.Join("_", compañia.Split(Path.GetInvalidFileNameChars())).ToLower();
+            string destinoLogo = Path.Combine(carpetaLogos, nombreSeguro + extension);
+
+            try
+            {
+                byte[] bytesNuevaImagen = File.ReadAllBytes(origenSeleccionado);
+                File.WriteAllBytes(destinoLogo, bytesNuevaImagen);
+
+                rutaLogo = Path.Combine("logos", nombreSeguro + extension);
+                MostrarImagenSinBloquear(rutaLogo);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al copiar el logo: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
 
             GestionCompañias gestion = new GestionCompañias();
 
             if (!gestion.Iniciar())
             {
-                MessageBox.Show("No se ha podido abrir la base de datos.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
-
+                MessageBox.Show("No se ha podido abrir la base de datos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             try
             {
-                bool guardado = gestion.CambiarInfo(compañia,compañia,telefono,correo,rutaLogo);
+                bool guardado = gestion.CambiarInfo(compañia, compañia, telefono, correo, rutaLogo);
 
                 if (!guardado)
                 {
-                    MessageBox.Show("No se ha podido guardar el logo.","Error",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                    MessageBox.Show("No se ha podido guardar el logo.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             finally
@@ -121,6 +174,7 @@ namespace Windows
                 gestion.Cerrar();
             }
         }
+        
 
         private void button_cambiar_Click(object sender, EventArgs e)
         {
@@ -139,12 +193,7 @@ namespace Windows
 
             if (!gestion.Iniciar())
             {
-                MessageBox.Show(
-                    "No se ha podido abrir la base de datos de compañías.",
-                    "Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-
+                MessageBox.Show("No se ha podido abrir la base de datos de compañías.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
                 return;
             }
 
@@ -168,11 +217,14 @@ namespace Windows
                 label_correo.Text = correo;
 
                 CambioGuardado = true;
-                gestion.Cerrar();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Error al actualizar la información de la compañía: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                gestion.Cerrar();
             }
         }
     }
