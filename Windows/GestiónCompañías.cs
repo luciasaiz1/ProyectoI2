@@ -64,9 +64,13 @@ namespace Windows
                 return;
             }
 
-            if (telefono.Length != 9 || !telefono.All(char.IsDigit))
+            string telefonoSinEspacios = telefono.Replace(" ", "");
+            bool formatoValido = (telefono.Length == 9 && telefono.All(char.IsDigit)) ||
+                                 (telefono.Length == 11 && telefono[3] == ' ' && telefono[7] == ' ' && telefonoSinEspacios.Length == 9 && telefonoSinEspacios.All(char.IsDigit));
+
+            if (!formatoValido)
             {
-                MessageBox.Show("El teléfono debe tener exactamente 9 números.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("El teléfono debe tener 9 números seguidos (123456789) o en bloques de 3 (123 456 789).", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -81,6 +85,18 @@ namespace Windows
             {
                 MessageBox.Show("No se ha podido abrir la base de datos de compañías.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
+            }
+
+            // Comprobar si ya existe una compañía con ese mismo correo
+            DataTable compañiasExistentes = gestion.GetCompañias();
+            foreach (DataRow fila in compañiasExistentes.Rows)
+            {
+                if (fila["correo"].ToString().Trim().Equals(correo, StringComparison.OrdinalIgnoreCase))
+                {
+                    gestion.Cerrar();
+                    MessageBox.Show("Ya existe una compañía registrada con ese correo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
 
             int res = gestion.RegistrarCompañia(nombre, telefono, correo, "");

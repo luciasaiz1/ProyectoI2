@@ -132,14 +132,14 @@ namespace Windows
                 return;
             }
 
-            // Validación y cambio del Flight Level (rango 0 a 600 según tu vista vertical)
-            if (double.TryParse(num_FL.Text, out double nuevoFL) && nuevoFL >= 0 && nuevoFL <= 600)
+            // Validación y cambio del Flight Level (rango 70 a 600 según tu vista vertical)
+            if (double.TryParse(num_FL.Text, out double nuevoFL) && nuevoFL >= 70 && nuevoFL <= 600)
             {
                 plan.SetFL(nuevoFL);
             }
             else
             {
-                MessageBox.Show("Introduce un Flight Level válido (entre 0 y 600).");
+                MessageBox.Show("Introduce un Flight Level válido (entre 70 y 600).");
                 return;
             }
 
