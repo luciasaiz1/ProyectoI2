@@ -1689,13 +1689,6 @@ namespace Windows
             {
                 FlightPlan plan = lista.GetFlightPlan(i);
 
-                // Si el vuelo ya está siguiendo un waypoint de desvío, no lo recalculamos en cada ciclo
-                if (plan.TieneWaypoint())
-                {
-                    i = i + 1;
-                    continue;
-                }
-
                 Position actual = plan.GetCurrentPosition();
                 Position objetivoActual = plan.GetFinalPosition();
                 Position destinoFinal = plan.GetDestinoFinalOriginal();
@@ -1742,47 +1735,16 @@ namespace Windows
 
                 if (zonaMasCercana != null)
                 {
-                    double margenFL = 20;
-                    double flSuperior = zonaMasCercana.GetFlightLevelMaximo() + margenFL;
-                    double flInferior = zonaMasCercana.GetFlightLevelMinimo() - margenFL;
+                    Position puntoEscape = zonaMasCercana.CalcularPuntoVectoring(
+                        actual.GetX(),
+                        actual.GetY(),
+                        destinoFinal.GetX(),
+                        destinoFinal.GetY(),
+                        zonasAfectan,
+                        MargenZonaFisico()
+                    );
 
-                    Position puntoEscape;
-
-                    // 1. Si puede esquivarla por arriba o por abajo (dentro de FL000 - FL600)
-                    if (flSuperior <= 600 || flInferior >= 70)
-                    {
-                        double flEvasion = (flSuperior <= 600) ? flSuperior : flInferior;
-
-                        double dx = destinoFinal.GetX() - actual.GetX();
-                        double dy = destinoFinal.GetY() - actual.GetY();
-                        double distTotal = Math.Sqrt(dx * dx + dy * dy);
-
-                        // Calculamos el punto de salida justo después de cruzar la zona en X, Y
-                        double distCentro = Math.Sqrt(
-                            Math.Pow(zonaMasCercana.GetCentroX() - actual.GetX(), 2) +
-                            Math.Pow(zonaMasCercana.GetCentroY() - actual.GetY(), 2)
-                        );
-                        double distSalida = Math.Min(distTotal, distCentro + zonaMasCercana.GetRadio() + MargenZonaFisico());
-
-                        double wpX = distTotal > 0.0001 ? actual.GetX() + (dx / distTotal) * distSalida : actual.GetX();
-                        double wpY = distTotal > 0.0001 ? actual.GetY() + (dy / distTotal) * distSalida : actual.GetY();
-
-                        puntoEscape = new Position(wpX, wpY, flEvasion * 100.0);
-                        plan.SetFL(flEvasion);
-                    }
-                    else
-                    {
-                        // 2. Si ocupa todo el espacio vertical (FL000 - FL600), rodea horizontalmente manteniendo su FL actual
-                        puntoEscape = zonaMasCercana.CalcularPuntoVectoring(
-                            actual.GetX(),
-                            actual.GetY(),
-                            destinoFinal.GetX(),
-                            destinoFinal.GetY(),
-                            zonasAfectan,
-                            MargenZonaFisico()
-                        );
-                        puntoEscape.SetFL(plan.GetFlightLevel());
-                    }
+                    puntoEscape.SetFL(plan.GetFlightLevel());
 
                     plan.AsignarVectoring(puntoEscape);
                 }

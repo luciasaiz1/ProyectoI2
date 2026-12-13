@@ -812,7 +812,6 @@ namespace FlightLib
         }
 
         // Comprueba si la aeronave ya ha llegado al waypoint de desvío (a 6 unidades o menos). Si es así, elimina el waypoint y restaura el destino final original.
-        // Comprueba si la aeronave ya ha llegado al waypoint de desvío (a 6 unidades o menos). Si es así, elimina el waypoint y restaura el destino final original.
         public void ComprobarYActualizarVectoring()
         {
             if (!tieneWaypoint || destinoFinalOriginal == null)
@@ -831,7 +830,6 @@ namespace FlightLib
             {
                 tieneWaypoint = false;
                 SetFinalPosition(new Position(destinoFinalOriginal.GetX(), destinoFinalOriginal.GetY(), destinoFinalOriginal.GetZ()));
-                SetFL(destinoFinalOriginal.GetFlightLevel()); 
             }
         }
 
