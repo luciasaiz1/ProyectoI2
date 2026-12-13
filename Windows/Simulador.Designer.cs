@@ -64,6 +64,7 @@
             this.compañíasBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cambiarParámetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.radioATCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_central = new System.Windows.Forms.Panel();
             this.button_cambiarVista = new System.Windows.Forms.Button();
             this.button_lento = new System.Windows.Forms.Button();
@@ -75,7 +76,6 @@
             this.label6 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
             this.button_zonas = new System.Windows.Forms.Button();
-            this.radioATCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -533,6 +533,14 @@
             this.compañíaBDToolStripMenuItem.Text = "Gestionar compañías BD";
             this.compañíaBDToolStripMenuItem.Click += new System.EventHandler(this.compañíaBDToolStripMenuItem_Click);
             // 
+            // radioATCToolStripMenuItem
+            // 
+            this.radioATCToolStripMenuItem.Name = "radioATCToolStripMenuItem";
+            this.radioATCToolStripMenuItem.Size = new System.Drawing.Size(73, 20);
+            this.radioATCToolStripMenuItem.Text = "Radio ATC";
+            this.radioATCToolStripMenuItem.DropDownOpened += new System.EventHandler(this.radioATCToolStripMenuItem_DropDownOpened);
+            this.radioATCToolStripMenuItem.Click += new System.EventHandler(this.radioATCToolStripMenuItem_Click);
+            // 
             // panel_central
             // 
             this.panel_central.Controls.Add(this.button_cambiarVista);
@@ -709,14 +717,6 @@
             this.button_zonas.Text = "Zonas restringidas";
             this.button_zonas.UseVisualStyleBackColor = false;
             this.button_zonas.Click += new System.EventHandler(this.button_zonas_Click);
-            // 
-            // radioATCToolStripMenuItem
-            // 
-            this.radioATCToolStripMenuItem.Name = "radioATCToolStripMenuItem";
-            this.radioATCToolStripMenuItem.Size = new System.Drawing.Size(73, 20);
-            this.radioATCToolStripMenuItem.Text = "Radio ATC";
-            this.radioATCToolStripMenuItem.DropDownOpened += new System.EventHandler(this.radioATCToolStripMenuItem_DropDownOpened);
-            this.radioATCToolStripMenuItem.Click += new System.EventHandler(this.radioATCToolStripMenuItem_Click);
             // 
             // Simulador
             // 

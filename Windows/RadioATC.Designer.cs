@@ -56,7 +56,7 @@ namespace Windows
             this.panel_superior.Controls.Add(this.button_ayuda);
             this.panel_superior.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel_superior.Location = new System.Drawing.Point(0, 0);
-            this.panel_superior.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel_superior.Margin = new System.Windows.Forms.Padding(2);
             this.panel_superior.Name = "panel_superior";
             this.panel_superior.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
             this.panel_superior.Size = new System.Drawing.Size(468, 37);
@@ -70,7 +70,7 @@ namespace Windows
             this.label_ayuda.Location = new System.Drawing.Point(4, 3);
             this.label_ayuda.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label_ayuda.Name = "label_ayuda";
-            this.label_ayuda.Size = new System.Drawing.Size(392, 31);
+            this.label_ayuda.Size = new System.Drawing.Size(369, 31);
             this.label_ayuda.TabIndex = 0;
             this.label_ayuda.Text = "Tú eres el controlador aéreo. La radio te avisa de los conflictos\r\ny tú das órden" +
     "es a los aviones para separarlos.";
@@ -81,10 +81,10 @@ namespace Windows
             this.button_ayuda.Dock = System.Windows.Forms.DockStyle.Right;
             this.button_ayuda.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_ayuda.ForeColor = System.Drawing.Color.White;
-            this.button_ayuda.Location = new System.Drawing.Point(396, 3);
-            this.button_ayuda.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_ayuda.Location = new System.Drawing.Point(373, 3);
+            this.button_ayuda.Margin = new System.Windows.Forms.Padding(2);
             this.button_ayuda.Name = "button_ayuda";
-            this.button_ayuda.Size = new System.Drawing.Size(68, 31);
+            this.button_ayuda.Size = new System.Drawing.Size(91, 31);
             this.button_ayuda.TabIndex = 1;
             this.button_ayuda.Text = "? Cómo se usa";
             this.button_ayuda.UseVisualStyleBackColor = false;
@@ -100,7 +100,7 @@ namespace Windows
             this.listBox_registro.HorizontalScrollbar = true;
             this.listBox_registro.ItemHeight = 18;
             this.listBox_registro.Location = new System.Drawing.Point(0, 37);
-            this.listBox_registro.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.listBox_registro.Margin = new System.Windows.Forms.Padding(2);
             this.listBox_registro.Name = "listBox_registro";
             this.listBox_registro.SelectionMode = System.Windows.Forms.SelectionMode.None;
             this.listBox_registro.Size = new System.Drawing.Size(468, 268);
@@ -116,7 +116,7 @@ namespace Windows
             this.tabla_inferior.Controls.Add(this.fila_texto, 0, 1);
             this.tabla_inferior.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.tabla_inferior.Location = new System.Drawing.Point(0, 305);
-            this.tabla_inferior.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tabla_inferior.Margin = new System.Windows.Forms.Padding(2);
             this.tabla_inferior.Name = "tabla_inferior";
             this.tabla_inferior.RowCount = 2;
             this.tabla_inferior.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
@@ -133,7 +133,7 @@ namespace Windows
             this.fila_rapida.Controls.Add(this.button_ordenRapida);
             this.fila_rapida.Dock = System.Windows.Forms.DockStyle.Fill;
             this.fila_rapida.Location = new System.Drawing.Point(2, 2);
-            this.fila_rapida.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.fila_rapida.Margin = new System.Windows.Forms.Padding(2);
             this.fila_rapida.Name = "fila_rapida";
             this.fila_rapida.Padding = new System.Windows.Forms.Padding(3, 5, 3, 0);
             this.fila_rapida.Size = new System.Drawing.Size(464, 32);
@@ -155,7 +155,7 @@ namespace Windows
             // 
             this.comboBox_vuelo.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBox_vuelo.Location = new System.Drawing.Point(80, 7);
-            this.comboBox_vuelo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.comboBox_vuelo.Margin = new System.Windows.Forms.Padding(2);
             this.comboBox_vuelo.Name = "comboBox_vuelo";
             this.comboBox_vuelo.Size = new System.Drawing.Size(72, 21);
             this.comboBox_vuelo.TabIndex = 1;
@@ -169,7 +169,7 @@ namespace Windows
             "Cambiar velocidad (kt)",
             "Cambiar nivel (FL)"});
             this.comboBox_accion.Location = new System.Drawing.Point(156, 7);
-            this.comboBox_accion.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.comboBox_accion.Margin = new System.Windows.Forms.Padding(2);
             this.comboBox_accion.Name = "comboBox_accion";
             this.comboBox_accion.Size = new System.Drawing.Size(114, 21);
             this.comboBox_accion.TabIndex = 2;
@@ -183,7 +183,7 @@ namespace Windows
             0,
             0});
             this.numericUpDown_valor.Location = new System.Drawing.Point(274, 7);
-            this.numericUpDown_valor.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.numericUpDown_valor.Margin = new System.Windows.Forms.Padding(2);
             this.numericUpDown_valor.Maximum = new decimal(new int[] {
             1000,
             0,
@@ -199,7 +199,7 @@ namespace Windows
             this.button_ordenRapida.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_ordenRapida.ForeColor = System.Drawing.Color.White;
             this.button_ordenRapida.Location = new System.Drawing.Point(334, 7);
-            this.button_ordenRapida.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_ordenRapida.Margin = new System.Windows.Forms.Padding(2);
             this.button_ordenRapida.Name = "button_ordenRapida";
             this.button_ordenRapida.Size = new System.Drawing.Size(75, 22);
             this.button_ordenRapida.TabIndex = 4;
@@ -214,7 +214,7 @@ namespace Windows
             this.fila_texto.Controls.Add(this.button_enviar);
             this.fila_texto.Dock = System.Windows.Forms.DockStyle.Fill;
             this.fila_texto.Location = new System.Drawing.Point(2, 38);
-            this.fila_texto.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.fila_texto.Margin = new System.Windows.Forms.Padding(2);
             this.fila_texto.Name = "fila_texto";
             this.fila_texto.Padding = new System.Windows.Forms.Padding(4, 3, 4, 5);
             this.fila_texto.Size = new System.Drawing.Size(464, 30);
@@ -226,7 +226,7 @@ namespace Windows
             this.textBox_comando.Dock = System.Windows.Forms.DockStyle.Fill;
             this.textBox_comando.Font = new System.Drawing.Font("Consolas", 11F);
             this.textBox_comando.Location = new System.Drawing.Point(4, 3);
-            this.textBox_comando.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox_comando.Margin = new System.Windows.Forms.Padding(2);
             this.textBox_comando.Name = "textBox_comando";
             this.textBox_comando.Size = new System.Drawing.Size(343, 25);
             this.textBox_comando.TabIndex = 0;
@@ -241,7 +241,7 @@ namespace Windows
             this.checkBox_voz.Dock = System.Windows.Forms.DockStyle.Right;
             this.checkBox_voz.ForeColor = System.Drawing.Color.White;
             this.checkBox_voz.Location = new System.Drawing.Point(347, 3);
-            this.checkBox_voz.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.checkBox_voz.Margin = new System.Windows.Forms.Padding(2);
             this.checkBox_voz.Name = "checkBox_voz";
             this.checkBox_voz.Size = new System.Drawing.Size(45, 22);
             this.checkBox_voz.TabIndex = 1;
@@ -255,7 +255,7 @@ namespace Windows
             this.button_enviar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_enviar.ForeColor = System.Drawing.Color.White;
             this.button_enviar.Location = new System.Drawing.Point(392, 3);
-            this.button_enviar.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.button_enviar.Margin = new System.Windows.Forms.Padding(2);
             this.button_enviar.Name = "button_enviar";
             this.button_enviar.Size = new System.Drawing.Size(68, 22);
             this.button_enviar.TabIndex = 2;
@@ -273,7 +273,7 @@ namespace Windows
             this.Controls.Add(this.tabla_inferior);
             this.Controls.Add(this.panel_superior);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.MinimumSize = new System.Drawing.Size(424, 316);
             this.Name = "RadioATC";
             this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
