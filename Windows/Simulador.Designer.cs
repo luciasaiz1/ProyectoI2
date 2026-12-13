@@ -65,17 +65,17 @@
             this.compañíaBDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.panel_central = new System.Windows.Forms.Panel();
             this.button_cambiarVista = new System.Windows.Forms.Button();
-            this.panel_derecho = new System.Windows.Forms.Panel();
-            this.button_zonas = new System.Windows.Forms.Button();
-            this.label5 = new System.Windows.Forms.Label();
-            this.label6 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
             this.button_lento = new System.Windows.Forms.Button();
             this.button_rapido = new System.Windows.Forms.Button();
             this.pictureBox_espacioAereo = new System.Windows.Forms.PictureBox();
             this.button_auto = new System.Windows.Forms.Button();
             this.button_mover = new System.Windows.Forms.Button();
             this.button_deshacer = new System.Windows.Forms.Button();
+            this.panel_derecho = new System.Windows.Forms.Panel();
+            this.button_zonas = new System.Windows.Forms.Button();
+            this.label5 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
             this.tableLayoutPanel_principal.SuspendLayout();
             this.panel_izquierdo.SuspendLayout();
             this.tableLayoutPanel_izquierdo.SuspendLayout();
@@ -87,42 +87,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.dataGridView_vuelos)).BeginInit();
             this.menuStrip1.SuspendLayout();
             this.panel_central.SuspendLayout();
-            this.panel_derecho.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).BeginInit();
+            this.panel_derecho.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // button_mover
-            // 
-            this.button_mover.AutoSize = true;
-            this.button_mover.BackColor = System.Drawing.Color.Transparent;
-            this.button_mover.BackgroundImage = global::Windows.Properties.Resources.mover;
-            this.button_mover.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_mover.FlatAppearance.BorderSize = 0;
-            this.button_mover.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_mover.Location = new System.Drawing.Point(71, 25);
-            this.button_mover.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.button_mover.Name = "button_mover";
-            this.button_mover.Size = new System.Drawing.Size(53, 33);
-            this.button_mover.TabIndex = 4;
-            this.button_mover.UseVisualStyleBackColor = false;
-            this.button_mover.Click += new System.EventHandler(this.button_mover_Click);
-            // 
-            // button_auto
-            // 
-            this.button_auto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_auto.AutoSize = true;
-            this.button_auto.BackColor = System.Drawing.Color.Transparent;
-            this.button_auto.BackgroundImage = global::Windows.Properties.Resources.play;
-            this.button_auto.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_auto.FlatAppearance.BorderSize = 0;
-            this.button_auto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_auto.Location = new System.Drawing.Point(670, 25);
-            this.button_auto.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.button_auto.Name = "button_auto";
-            this.button_auto.Size = new System.Drawing.Size(28, 33);
-            this.button_auto.TabIndex = 5;
-            this.button_auto.UseVisualStyleBackColor = false;
-            this.button_auto.Click += new System.EventHandler(this.button_auto_Click);
             // 
             // reloj
             // 
@@ -132,7 +99,7 @@
             // 
             this.button_conflicto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.button_conflicto.Location = new System.Drawing.Point(42, 81);
-            this.button_conflicto.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.button_conflicto.Margin = new System.Windows.Forms.Padding(4);
             this.button_conflicto.Name = "button_conflicto";
             this.button_conflicto.Size = new System.Drawing.Size(309, 52);
             this.button_conflicto.TabIndex = 6;
@@ -205,7 +172,7 @@
             this.button_volver.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_volver.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
             this.button_volver.Location = new System.Drawing.Point(42, 775);
-            this.button_volver.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.button_volver.Margin = new System.Windows.Forms.Padding(4);
             this.button_volver.Name = "button_volver";
             this.button_volver.Size = new System.Drawing.Size(309, 53);
             this.button_volver.TabIndex = 11;
@@ -577,10 +544,10 @@
             this.button_lento.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.button_lento.FlatAppearance.BorderSize = 0;
             this.button_lento.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_lento.Location = new System.Drawing.Point(604, 25);
-            this.button_lento.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.button_lento.Location = new System.Drawing.Point(454, 20);
+            this.button_lento.Margin = new System.Windows.Forms.Padding(2);
             this.button_lento.Name = "button_lento";
-            this.button_lento.Size = new System.Drawing.Size(41, 33);
+            this.button_lento.Size = new System.Drawing.Size(31, 27);
             this.button_lento.TabIndex = 21;
             this.button_lento.UseVisualStyleBackColor = false;
             this.button_lento.Click += new System.EventHandler(this.button_lento_Click);
@@ -594,10 +561,10 @@
             this.button_rapido.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.button_rapido.FlatAppearance.BorderSize = 0;
             this.button_rapido.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_rapido.Location = new System.Drawing.Point(716, 25);
-            this.button_rapido.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.button_rapido.Location = new System.Drawing.Point(538, 20);
+            this.button_rapido.Margin = new System.Windows.Forms.Padding(2);
             this.button_rapido.Name = "button_rapido";
-            this.button_rapido.Size = new System.Drawing.Size(41, 33);
+            this.button_rapido.Size = new System.Drawing.Size(31, 27);
             this.button_rapido.TabIndex = 20;
             this.button_rapido.UseVisualStyleBackColor = false;
             this.button_rapido.Click += new System.EventHandler(this.button_rapido_Click);
@@ -610,13 +577,46 @@
             this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
             this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
-            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(16, 74);
-            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(12, 60);
+            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(2);
             this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
-            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(998, 724);
+            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(750, 588);
             this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox_espacioAereo.TabIndex = 0;
             this.pictureBox_espacioAereo.TabStop = false;
+            // 
+            // button_auto
+            // 
+            this.button_auto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button_auto.AutoSize = true;
+            this.button_auto.BackColor = System.Drawing.Color.Transparent;
+            this.button_auto.BackgroundImage = global::Windows.Properties.Resources.play;
+            this.button_auto.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.button_auto.FlatAppearance.BorderSize = 0;
+            this.button_auto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.button_auto.Location = new System.Drawing.Point(503, 20);
+            this.button_auto.Margin = new System.Windows.Forms.Padding(2);
+            this.button_auto.Name = "button_auto";
+            this.button_auto.Size = new System.Drawing.Size(21, 27);
+            this.button_auto.TabIndex = 5;
+            this.button_auto.UseVisualStyleBackColor = false;
+            this.button_auto.Click += new System.EventHandler(this.button_auto_Click);
+            // 
+            // button_mover
+            // 
+            this.button_mover.AutoSize = true;
+            this.button_mover.BackColor = System.Drawing.Color.Transparent;
+            this.button_mover.BackgroundImage = global::Windows.Properties.Resources.mover;
+            this.button_mover.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.button_mover.FlatAppearance.BorderSize = 0;
+            this.button_mover.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.button_mover.Location = new System.Drawing.Point(53, 20);
+            this.button_mover.Margin = new System.Windows.Forms.Padding(4);
+            this.button_mover.Name = "button_mover";
+            this.button_mover.Size = new System.Drawing.Size(40, 27);
+            this.button_mover.TabIndex = 4;
+            this.button_mover.UseVisualStyleBackColor = false;
+            this.button_mover.Click += new System.EventHandler(this.button_mover_Click);
             // 
             // button_deshacer
             // 
@@ -627,10 +627,10 @@
             this.button_deshacer.FlatAppearance.BorderSize = 0;
             this.button_deshacer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.button_deshacer.ForeColor = System.Drawing.Color.Transparent;
-            this.button_deshacer.Location = new System.Drawing.Point(16, 25);
-            this.button_deshacer.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.button_deshacer.Location = new System.Drawing.Point(12, 20);
+            this.button_deshacer.Margin = new System.Windows.Forms.Padding(2);
             this.button_deshacer.Name = "button_deshacer";
-            this.button_deshacer.Size = new System.Drawing.Size(48, 33);
+            this.button_deshacer.Size = new System.Drawing.Size(36, 27);
             this.button_deshacer.TabIndex = 12;
             this.button_deshacer.UseVisualStyleBackColor = false;
             this.button_deshacer.Click += new System.EventHandler(this.button_deshacer_Click);
@@ -711,105 +711,6 @@
             this.label7.Text = "Cambiar valores de las zonas restringidas:";
             this.label7.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
             // 
-            // button_lento
-            // 
-            this.button_lento.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_lento.AutoSize = true;
-            this.button_lento.BackColor = System.Drawing.Color.Transparent;
-            this.button_lento.BackgroundImage = global::Windows.Properties.Resources.lento;
-            this.button_lento.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_lento.FlatAppearance.BorderSize = 0;
-            this.button_lento.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_lento.Location = new System.Drawing.Point(454, 20);
-            this.button_lento.Margin = new System.Windows.Forms.Padding(2);
-            this.button_lento.Name = "button_lento";
-            this.button_lento.Size = new System.Drawing.Size(31, 27);
-            this.button_lento.TabIndex = 21;
-            this.button_lento.UseVisualStyleBackColor = false;
-            this.button_lento.Click += new System.EventHandler(this.button_lento_Click);
-            // 
-            // button_rapido
-            // 
-            this.button_rapido.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_rapido.AutoSize = true;
-            this.button_rapido.BackColor = System.Drawing.Color.Transparent;
-            this.button_rapido.BackgroundImage = global::Windows.Properties.Resources.rápido;
-            this.button_rapido.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_rapido.FlatAppearance.BorderSize = 0;
-            this.button_rapido.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_rapido.Location = new System.Drawing.Point(538, 20);
-            this.button_rapido.Margin = new System.Windows.Forms.Padding(2);
-            this.button_rapido.Name = "button_rapido";
-            this.button_rapido.Size = new System.Drawing.Size(31, 27);
-            this.button_rapido.TabIndex = 20;
-            this.button_rapido.UseVisualStyleBackColor = false;
-            this.button_rapido.Click += new System.EventHandler(this.button_rapido_Click);
-            // 
-            // pictureBox_espacioAereo
-            // 
-            this.pictureBox_espacioAereo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox_espacioAereo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(11)))), ((int)(((byte)(25)))), ((int)(((byte)(44)))));
-            this.pictureBox_espacioAereo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pictureBox_espacioAereo.Image = global::Windows.Properties.Resources.FondoSimulador1;
-            this.pictureBox_espacioAereo.Location = new System.Drawing.Point(12, 60);
-            this.pictureBox_espacioAereo.Margin = new System.Windows.Forms.Padding(2);
-            this.pictureBox_espacioAereo.Name = "pictureBox_espacioAereo";
-            this.pictureBox_espacioAereo.Size = new System.Drawing.Size(750, 588);
-            this.pictureBox_espacioAereo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.pictureBox_espacioAereo.TabIndex = 0;
-            this.pictureBox_espacioAereo.TabStop = false;
-            // 
-            // button_auto
-            // 
-            this.button_auto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button_auto.AutoSize = true;
-            this.button_auto.BackColor = System.Drawing.Color.Transparent;
-            this.button_auto.BackgroundImage = global::Windows.Properties.Resources.play;
-            this.button_auto.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_auto.FlatAppearance.BorderSize = 0;
-            this.button_auto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_auto.Location = new System.Drawing.Point(503, 20);
-            this.button_auto.Margin = new System.Windows.Forms.Padding(2);
-            this.button_auto.Name = "button_auto";
-            this.button_auto.Size = new System.Drawing.Size(21, 27);
-            this.button_auto.TabIndex = 5;
-            this.button_auto.UseVisualStyleBackColor = false;
-            this.button_auto.Click += new System.EventHandler(this.button_auto_Click);
-            // 
-            // button_mover
-            // 
-            this.button_mover.AutoSize = true;
-            this.button_mover.BackColor = System.Drawing.Color.Transparent;
-            this.button_mover.BackgroundImage = global::Windows.Properties.Resources.mover;
-            this.button_mover.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_mover.FlatAppearance.BorderSize = 0;
-            this.button_mover.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_mover.Location = new System.Drawing.Point(53, 20);
-            this.button_mover.Name = "button_mover";
-            this.button_mover.Size = new System.Drawing.Size(40, 27);
-            this.button_mover.TabIndex = 4;
-            this.button_mover.UseVisualStyleBackColor = false;
-            this.button_mover.Click += new System.EventHandler(this.button_mover_Click);
-            // 
-            // button_deshacer
-            // 
-            this.button_deshacer.AutoSize = true;
-            this.button_deshacer.BackColor = System.Drawing.Color.Transparent;
-            this.button_deshacer.BackgroundImage = global::Windows.Properties.Resources.deshacer;
-            this.button_deshacer.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.button_deshacer.FlatAppearance.BorderSize = 0;
-            this.button_deshacer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button_deshacer.ForeColor = System.Drawing.Color.Transparent;
-            this.button_deshacer.Location = new System.Drawing.Point(12, 20);
-            this.button_deshacer.Margin = new System.Windows.Forms.Padding(2);
-            this.button_deshacer.Name = "button_deshacer";
-            this.button_deshacer.Size = new System.Drawing.Size(36, 27);
-            this.button_deshacer.TabIndex = 12;
-            this.button_deshacer.UseVisualStyleBackColor = false;
-            this.button_deshacer.Click += new System.EventHandler(this.button_deshacer_Click);
-            // 
             // Simulador
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -841,8 +742,8 @@
             this.menuStrip1.PerformLayout();
             this.panel_central.ResumeLayout(false);
             this.panel_central.PerformLayout();
-            this.panel_derecho.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox_espacioAereo)).EndInit();
+            this.panel_derecho.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
