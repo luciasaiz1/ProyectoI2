@@ -23,6 +23,29 @@ namespace Windows
         public Login()
         {
             InitializeComponent();
+
+            // Botón para personalizar el estilo (colores) de toda la aplicación
+            Button button_personalizar = new Button();
+            button_personalizar.Text = "Personalizar estilo";
+            button_personalizar.Size = new Size(150, 36);
+            button_personalizar.Location = new Point(this.ClientSize.Width - 165, 12);
+            button_personalizar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            button_personalizar.BackColor = Color.White;
+            button_personalizar.Click += button_personalizar_Click;
+            this.Controls.Add(button_personalizar);
+
+            estilo.AplicarATodo(this);
+        }
+
+        // Abre el selector de estilos. Si se elige uno nuevo, reiniciamos para que
+        // todas las ventanas empiecen desde cero con el estilo nuevo.
+        private void button_personalizar_Click(object sender, EventArgs e)
+        {
+            SelectorEstilo selector = new SelectorEstilo();
+            if (selector.ShowDialog() == DialogResult.OK)
+            {
+                Application.Restart();
+            }
         }
         private void Login_Load(object sender, EventArgs e)
         {

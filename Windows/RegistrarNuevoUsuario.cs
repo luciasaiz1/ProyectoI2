@@ -25,6 +25,7 @@ namespace Windows
         {
             InitializeComponent();
             this.gestion = gestion;
+            new Estilo().AplicarATodo(this);
         }
         // MÉTODOS
         // Comunicación entre forms

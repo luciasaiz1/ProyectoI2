@@ -23,6 +23,7 @@ namespace Windows
         {
             InitializeComponent();
             this.gestion = gestion;
+            new Estilo().AplicarATodo(this);
         }
 
         // MÉTODO

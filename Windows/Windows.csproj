@@ -151,6 +151,9 @@
     <Compile Include="RegistrarNuevoUsuario.Designer.cs">
       <DependentUpon>RegistrarNuevoUsuario.cs</DependentUpon>
     </Compile>
+    <Compile Include="SelectorEstilo.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Simulador.cs">
       <SubType>Form</SubType>
     </Compile>

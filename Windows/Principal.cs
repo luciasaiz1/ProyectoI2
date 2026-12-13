@@ -42,7 +42,7 @@ namespace Windows
             pictureBoxTutorialRight.Click += pictureBoxTutorialRight_Click;
 
 
-
+            estilo.AplicarATodo(this);
             // Abre la ventana maximizada
             this.WindowState = FormWindowState.Maximized;
         }

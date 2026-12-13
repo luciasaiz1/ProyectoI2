@@ -98,6 +98,7 @@ namespace Windows
             RegistrarVuelosDentroDeZona();
             RevisarConflictoInicial();
             ActualizarPanelIzquierdo();
+            estilo.AplicarATodo(this);
         }
 
         // MÉTODOS

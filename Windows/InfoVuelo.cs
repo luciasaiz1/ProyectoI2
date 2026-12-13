@@ -61,6 +61,7 @@ namespace Windows
             }
 
             this.Text = "Vuelo " + plan.GetId();
+            new Estilo().AplicarATodo(this);
         }
         // MÉTODOS
         // Comunicación entre forms

@@ -23,6 +23,7 @@ namespace Windows
         public FlightPlanAdder()
         {
             InitializeComponent();
+            new Estilo().AplicarATodo(this);
         }
         // MÉTODOS
         // Comunicación entre forms
