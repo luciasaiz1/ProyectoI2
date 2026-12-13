@@ -131,22 +131,22 @@
     <value>..\Resources\FondoSimulador1.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="deshacer" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Deshacer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Deshacer.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="mover" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Mover.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Mover.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="rápido" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Rápido.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Rápido.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="lento" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Lento.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Lento.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="pausa" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Stop.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Stop.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="play" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Play.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\..\..\..\..\OneDrive\Pictures\Screenshots\Play.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="avion_lateral" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\avion_lateral.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -156,5 +156,77 @@
   </data>
   <data name="tutorial3" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\tutorial3.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="play_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\play_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="rápido_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\rápido_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="pausa_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\pausa_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="mover_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\mover_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="lento_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\lento_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="deshacer_oscuro" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\deshacer_oscuro.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="deshacer_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\deshacer_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="lento_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\lento_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="mover_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\mover_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="pausa_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\pausa_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="play_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\play_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="rápido_degradado_rosa" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\rápido_degradado_rosa.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="deshacer_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\deshacer_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="deshacer_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\deshacer_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="lento_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\lento_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="lento_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\lento_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="mover_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\mover_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="mover_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\mover_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="pausa_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\pausa_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="pausa_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\pausa_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="play_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\play_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="play_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\play_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="rápido_cielo" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\rápido_cielo.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="rápido_radar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\rápido_radar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

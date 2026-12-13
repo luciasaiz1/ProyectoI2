@@ -93,6 +93,7 @@
             // 
             // button_mover
             // 
+            this.button_mover.AutoSize = true;
             this.button_mover.BackColor = System.Drawing.Color.Transparent;
             this.button_mover.BackgroundImage = global::Windows.Properties.Resources.mover;
             this.button_mover.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;

@@ -347,7 +347,12 @@ namespace Windows
             // Botones con icono (play, mover, deshacer...): solo un fondo suave para que el icono se vea
             if (b.BackgroundImage != null || b.Image != null)
             {
-                b.BackColor = EsOscuro(fondo1) ? Color.FromArgb(200, 200, 210) : Color.Transparent;
+                b.BackColor = Color.Transparent;
+                b.FlatStyle = FlatStyle.Flat;
+                b.FlatAppearance.BorderSize = 0;
+                b.FlatAppearance.MouseOverBackColor = Color.Transparent;
+                b.FlatAppearance.MouseDownBackColor = Color.Transparent;
+                b.UseVisualStyleBackColor = false;
                 return;
             }
 
