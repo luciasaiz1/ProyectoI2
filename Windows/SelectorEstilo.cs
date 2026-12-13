@@ -40,40 +40,64 @@ namespace Windows
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-            // Fondo del tema (liso o degradado)
-            Rectangle zona = new Rectangle(0, 0, tarjeta.Width, 135);
-            vista.PintarFondo(g, zona);
+            // Todas las medidas son proporcionales al tamaño de la tarjeta,
+            // así se ve bien aunque Windows cambie la escala de la ventana
+            int w = tarjeta.Width;
+            int h = tarjeta.Height;
+            int margen = w / 14;
+            int anchoBoton = w - 2 * margen;
+            int altoBoton = h / 7;
+
+            StringFormat centrado = new StringFormat();
+            centrado.Alignment = StringAlignment.Center;
+            centrado.LineAlignment = StringAlignment.Center;
+
+            Font letraPequena = new Font("Segoe UI", 8F);
+            Font letraNombre = new Font("Segoe UI", 9F, FontStyle.Bold);
+
+            // Fondo del tema (liso o degradado), ocupa la parte de arriba
+            vista.PintarFondo(g, new Rectangle(0, 0, w, h * 78 / 100));
 
             // Barra de título de ejemplo
+            Rectangle barra = new Rectangle(0, 0, w, h / 8);
             using (SolidBrush b = new SolidBrush(vista.GetAcento()))
-                g.FillRectangle(b, 0, 0, tarjeta.Width, 22);
+                g.FillRectangle(b, barra);
             using (SolidBrush b = new SolidBrush(vista.GetAcentoTexto()))
-                g.DrawString("Deconflicting", new Font("Segoe UI", 8F, FontStyle.Bold), b, 6, 4);
+                g.DrawString("Deconflicting", letraPequena, b, barra, centrado);
 
-            // Texto y botones de ejemplo
+            // Texto de ejemplo
+            Rectangle zonaTexto = new Rectangle(0, h * 15 / 100, w, altoBoton);
             using (SolidBrush b = new SolidBrush(vista.GetTexto()))
-                g.DrawString("Texto de ejemplo", new Font("Segoe UI", 8.5F), b, 10, 35);
+                g.DrawString("Texto de ejemplo", letraPequena, b, zonaTexto, centrado);
 
+            // Botón normal de ejemplo
+            Rectangle boton = new Rectangle(margen, h * 33 / 100, anchoBoton, altoBoton);
             using (SolidBrush b = new SolidBrush(vista.GetBoton()))
-                g.FillRectangle(b, 10, 62, 135, 24);
+                g.FillRectangle(b, boton);
             using (Pen p = new Pen(vista.GetAcento()))
-                g.DrawRectangle(p, 10, 62, 135, 24);
+                g.DrawRectangle(p, boton);
             using (SolidBrush b = new SolidBrush(vista.GetBotonTexto()))
-                g.DrawString("Botón", new Font("Segoe UI", 8.5F), b, 58, 66);
+                g.DrawString("Botón", letraPequena, b, boton, centrado);
 
+            // Botón principal de ejemplo
+            Rectangle principal = new Rectangle(margen, h * 54 / 100, anchoBoton, altoBoton);
             using (SolidBrush b = new SolidBrush(vista.GetAcento()))
-                g.FillRectangle(b, 10, 96, 135, 24);
+                g.FillRectangle(b, principal);
             using (SolidBrush b = new SolidBrush(vista.GetAcentoTexto()))
-                g.DrawString("Principal", new Font("Segoe UI", 8.5F), b, 52, 100);
+                g.DrawString("Principal", letraPequena, b, principal, centrado);
 
             // Nombre del tema debajo
+            Rectangle zonaNombre = new Rectangle(0, h * 78 / 100, w, h * 22 / 100);
             using (SolidBrush b = new SolidBrush(this.ForeColor))
-                g.DrawString(tema, new Font("Segoe UI", 10F, FontStyle.Bold), b, 6, 145);
+                g.DrawString(tema, letraNombre, b, zonaNombre, centrado);
 
             // Marco: más grueso y de color si es la tarjeta elegida
             bool elegida = tema == temaElegido;
-            using (Pen marco = new Pen(elegida ? Color.DeepPink : Color.Gray, elegida ? 5 : 1))
-                g.DrawRectangle(marco, 1, 1, tarjeta.Width - 3, tarjeta.Height - 3);
+            using (Pen marco = new Pen(elegida ? Color.DeepPink : Color.Gray, elegida ? 4 : 1))
+                g.DrawRectangle(marco, 1, 1, w - 3, h - 3);
+
+            letraPequena.Dispose();
+            letraNombre.Dispose();
         }
 
         private void tarjeta_Click(object sender, EventArgs e)

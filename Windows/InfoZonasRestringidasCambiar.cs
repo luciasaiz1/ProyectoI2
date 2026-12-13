@@ -16,6 +16,9 @@ namespace Windows
         private ZonaRestringida zonaOriginal;              
         private List<ZonaRestringida> zonasExistentes;     
         private bool eliminarSolicitada = false;
+
+        private Estilo estilo = new Estilo(); //declaracion de atributo para personalizar
+        
         public InfoZonasRestringidasCambiar(ZonaRestringida zona, List<ZonaRestringida> existentes, double maxX, double maxY)
         {
             InitializeComponent();
@@ -23,6 +26,9 @@ namespace Windows
             this.zonaOriginal = zona;
             this.zonasExistentes = existentes;
             bool esNueva = (zona == null);
+            
+            estilo.AplicarATodo(this);
+        
 
             this.Text = esNueva ? "Nueva zona restringida" : "Editar zona restringida";
 
