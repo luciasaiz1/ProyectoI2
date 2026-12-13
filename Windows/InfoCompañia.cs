@@ -131,6 +131,12 @@ namespace Windows
             buscador.Title = "Selecciona el logo de la compañía";
             buscador.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
 
+            string carpetaInicial = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "logos");
+            if (Directory.Exists(carpetaInicial))
+            {
+                buscador.InitialDirectory = carpetaInicial;
+            }
+
             if (buscador.ShowDialog() != DialogResult.OK)
                 return;
 
