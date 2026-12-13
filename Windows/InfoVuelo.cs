@@ -28,25 +28,14 @@ namespace Windows
             Position actual = plan.GetCurrentPosition();
             label_id.Text = plan.GetId();
             label_compania.Text = plan.GetCompany();
-            textBox_FL.Text = plan.GetFlightLevel().ToString();
+            ConfigurarNumerico(num_FL, 0, 600, 0);
+            PonerValor(num_FL, plan.GetFlightLevel());
             double fl = plan.GetFlightLevel();
 
-            numericUpDown_velocidad.DecimalPlaces = 2;
-            numericUpDown_velocidad.Minimum = 0.01m;
-            numericUpDown_velocidad.Maximum = 1000;
+            ConfigurarNumerico(numericUpDown_velocidad, 0.01, 1000, 2);
+            PonerValor(numericUpDown_velocidad, plan.GetVelocidad());
 
-            decimal velDecimal = (decimal)plan.GetVelocidad();
-
-            if (velDecimal < numericUpDown_velocidad.Minimum)
-            {
-                velDecimal = numericUpDown_velocidad.Minimum;
-            }
-            else if (velDecimal > numericUpDown_velocidad.Maximum)
-            {
-                velDecimal = numericUpDown_velocidad.Maximum;
-            }
-
-            numericUpDown_velocidad.Value = velDecimal; this.AcceptButton = button1_aplicar;
+            this.AcceptButton = button1_aplicar;
 
             label_origen.Text = origen.GetX().ToString("F2") + " , " + origen.GetY().ToString("F2");
             label_destino.Text = destino.GetX().ToString("F2") + " , " + destino.GetY().ToString("F2");
@@ -145,7 +134,7 @@ namespace Windows
             }
 
             // Validación y cambio del Flight Level (rango 0 a 600 según tu vista vertical)
-            if (double.TryParse(textBox_FL.Text, out double nuevoFL) && nuevoFL >= 0 && nuevoFL <= 600)
+            if (double.TryParse(num_FL.Text, out double nuevoFL) && nuevoFL >= 0 && nuevoFL <= 600)
             {
                 plan.SetFlightLevel(nuevoFL);
             }
@@ -157,6 +146,25 @@ namespace Windows
 
             this.DialogResult = DialogResult.OK;
             this.Close();
+        }
+        private void ConfigurarNumerico(NumericUpDown num, double minimo, double maximo, int decimales)
+        {
+            num.DecimalPlaces = decimales;
+            num.Minimum = (decimal)minimo;
+            num.Maximum = (decimal)maximo;
+        }
+        private void PonerValor(NumericUpDown num, double valor)
+        {
+            decimal v = (decimal)valor;
+            if (v > num.Maximum)
+            {
+                num.Maximum = v;
+            }
+            if (v < num.Minimum)
+            {
+                num.Minimum = v;
+            }
+            num.Value = v;
         }
     }
 }
