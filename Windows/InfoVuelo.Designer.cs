@@ -232,7 +232,7 @@
             this.button1_aplicar.ForeColor = System.Drawing.Color.White;
             this.button1_aplicar.Location = new System.Drawing.Point(280, 111);
             this.button1_aplicar.Name = "button1_aplicar";
-            this.button1_aplicar.Size = new System.Drawing.Size(75, 23);
+            this.button1_aplicar.Size = new System.Drawing.Size(89, 23);
             this.button1_aplicar.TabIndex = 21;
             this.button1_aplicar.Text = "Aplicar";
             this.button1_aplicar.UseVisualStyleBackColor = false;
@@ -246,7 +246,7 @@
             this.button_info_compañias.ForeColor = System.Drawing.Color.White;
             this.button_info_compañias.Location = new System.Drawing.Point(280, 51);
             this.button_info_compañias.Name = "button_info_compañias";
-            this.button_info_compañias.Size = new System.Drawing.Size(75, 23);
+            this.button_info_compañias.Size = new System.Drawing.Size(89, 23);
             this.button_info_compañias.TabIndex = 22;
             this.button_info_compañias.Text = "Información";
             this.button_info_compañias.UseVisualStyleBackColor = false;
@@ -272,7 +272,7 @@
             this.button_aplicarFL.ForeColor = System.Drawing.Color.White;
             this.button_aplicarFL.Location = new System.Drawing.Point(280, 243);
             this.button_aplicarFL.Name = "button_aplicarFL";
-            this.button_aplicarFL.Size = new System.Drawing.Size(75, 23);
+            this.button_aplicarFL.Size = new System.Drawing.Size(89, 23);
             this.button_aplicarFL.TabIndex = 25;
             this.button_aplicarFL.Text = "Aplicar";
             this.button_aplicarFL.UseVisualStyleBackColor = false;

@@ -29,7 +29,7 @@ namespace Windows
             label_id.Text = plan.GetId();
             label_compania.Text = plan.GetCompany();
             ConfigurarNumerico(num_FL, 0, 600, 0);
-            PonerValor(num_FL, plan.GetFlightLevelObjetivo());
+            PonerValor(num_FL, plan.GetFlightLevel());
 
             ConfigurarNumerico(numericUpDown_velocidad, 0.01, 1000, 2);
             PonerValor(numericUpDown_velocidad, plan.GetVelocidad());
