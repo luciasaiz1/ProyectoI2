@@ -275,6 +275,18 @@
     <Content Include="Resources\klm.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\logo\aireuropa.png" />
+    <Content Include="Resources\logo\airfrance.png" />
+    <Content Include="Resources\logo\britishairways.png" />
+    <Content Include="Resources\logo\emirates.png" />
+    <Content Include="Resources\logo\iberia.png" />
+    <Content Include="Resources\logo\ita.png" />
+    <Content Include="Resources\logo\klm.png" />
+    <Content Include="Resources\logo\lufthansa.png" />
+    <Content Include="Resources\logo\ryanair.png" />
+    <Content Include="Resources\logo\swiss.png" />
+    <Content Include="Resources\logo\tap.png" />
+    <Content Include="Resources\logo\vueling.jpg" />
     <Content Include="Resources\lufthansa.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

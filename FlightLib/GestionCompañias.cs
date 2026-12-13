@@ -163,15 +163,5 @@ namespace FlightLib
                 return filas > 0;
             }
         }
-
-        public bool BorrarTodasLasCompañias()
-        {
-            string sql = "DELETE FROM compañias";
-
-            using (SQLiteCommand command = new SQLiteCommand(sql, cnx))
-            {
-                return command.ExecuteNonQuery() >= 0;
-            }
-        }
     }
 }

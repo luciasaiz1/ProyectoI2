@@ -50,6 +50,74 @@ namespace Windows
             estilo.AplicarATodo(this);
         }
 
+        // Devuelve la ruta real del logo de una compañía, o "" si no se encuentra.
+        // Busca primero por el nombre del fichero guardado en la BD (da igual la carpeta que ponga la BD)
+        // y, si no está, por el nombre de la compañía (ej. "Air Europa" -> aireuropa.png)
+        private string BuscarLogo(string rutaBD, string nombreCompañia)
+        {
+            string baseExe = AppDomain.CurrentDomain.BaseDirectory;
+
+            // Carpetas donde puede estar el logo: junto al .exe y en la carpeta del proyecto
+            string[] carpetas =
+            {
+                Path.Combine(baseExe, "Resources", "logo"),
+                Path.GetFullPath(Path.Combine(baseExe, "..", "..", "Resources", "logo")),
+                Path.Combine(baseExe, "Resources", "logos"),            // por si quedan logos de la versión anterior
+                Path.GetFullPath(Path.Combine(baseExe, "..", "..", "logos"))
+            };
+
+            List<string> nombres = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(rutaBD))
+            {
+                nombres.Add(Path.GetFileName(rutaBD.Replace('/', '\\')));
+            }
+
+            if (!string.IsNullOrWhiteSpace(nombreCompañia))
+            {
+                string basico = nombreCompañia.ToLower().Replace(" ", "");
+                string[] extensiones = { ".png", ".jpg", ".jpeg", ".bmp", ".gif" };
+                foreach (string extension in extensiones)
+                {
+                    nombres.Add(basico + extension);
+                }
+            }
+
+            foreach (string nombre in nombres)
+            {
+                foreach (string carpeta in carpetas)
+                {
+                    string ruta = Path.Combine(carpeta, nombre);
+                    if (File.Exists(ruta))
+                    {
+                        return ruta;
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        // Guarda también el logo en la carpeta Resources\logo del proyecto (dos carpetas por encima de bin\Debug)
+        // para que no se pierda al limpiar o recompilar
+        private void GuardarCopiaEnProyecto(string nombreArchivo, byte[] bytes)
+        {
+            try
+            {
+                string carpetaProyecto = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "Resources", "logo"));
+
+                if (Directory.Exists(Path.GetDirectoryName(carpetaProyecto)))   // solo si existe la carpeta Resources del proyecto
+                {
+                    Directory.CreateDirectory(carpetaProyecto);
+                    File.WriteAllBytes(Path.Combine(carpetaProyecto, nombreArchivo), bytes);
+                }
+            }
+            catch (Exception)
+            {
+                // Si no se puede, el logo queda guardado igualmente junto al .exe
+            }
+        }
+
         private void MostrarImagenSinBloquear(string ruta)
         {
             if (pictureBox_logo.Image != null)
@@ -62,26 +130,9 @@ namespace Windows
             pictureBox_logo.ImageLocation = null;
             pictureBox_logo.SizeMode = PictureBoxSizeMode.Zoom;
 
-            if (string.IsNullOrWhiteSpace(ruta))
-                return;
+            string rutaResuelta = BuscarLogo(ruta, compañia);
 
-            string rutaNormalizada = ruta.Replace('/', '\\');
-
-            // Si venia d'una ruta antiga tipus "..\..\logos\..." o "logos\...", l'adaptem a "Resources\logos\..."
-            if (rutaNormalizada.StartsWith(@"..\..\logos\", StringComparison.OrdinalIgnoreCase))
-            {
-                rutaNormalizada = Path.Combine("Resources", "logos", rutaNormalizada.Substring(@"..\..\logos\".Length));
-            }
-            else if (rutaNormalizada.StartsWith(@"logos\", StringComparison.OrdinalIgnoreCase))
-            {
-                rutaNormalizada = Path.Combine("Resources", rutaNormalizada);
-            }
-
-            string rutaResuelta = Path.IsPathRooted(rutaNormalizada)
-                ? rutaNormalizada
-                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rutaNormalizada);
-
-            if (!File.Exists(rutaResuelta))
+            if (rutaResuelta == "")
                 return;
 
             byte[] bytesImagen = File.ReadAllBytes(rutaResuelta);
@@ -91,37 +142,34 @@ namespace Windows
                 pictureBox_logo.Image = new Bitmap(imgTemp);
             }
         }
+
         private void CargarLogoGuardado(string nombreCompañia)
         {
             GestionCompañias gestion = new GestionCompañias();
 
-            if (!gestion.Iniciar())
-                return;
-
-            try
+            if (gestion.Iniciar())
             {
-                DataTable datos = gestion.GetCompañias();
-
-                foreach (DataRow fila in datos.Rows)
+                try
                 {
-                    if (fila["nombre"].ToString() != nombreCompañia)
-                        continue;
+                    DataTable datos = gestion.GetCompañias();
 
-                    string rutaGuardada =fila["logo"].ToString();
-
-                    if (!string.IsNullOrWhiteSpace(rutaGuardada))
+                    foreach (DataRow fila in datos.Rows)
                     {
-                        rutaLogo = rutaGuardada;
-                        MostrarImagenSinBloquear(rutaLogo);
-                    }
+                        if (fila["nombre"].ToString() != nombreCompañia)
+                            continue;
 
-                    break;
+                        rutaLogo = fila["logo"].ToString();
+                        break;
+                    }
+                }
+                finally
+                {
+                    gestion.Cerrar();
                 }
             }
-            finally
-            {
-                gestion.Cerrar();
-            }
+
+            // Se muestra aunque la BD no tenga ruta de logo: en ese caso se busca por el nombre de la compañía
+            MostrarImagenSinBloquear(rutaLogo);
         }
 
         private void button_logo_Click(object sender, EventArgs e)
@@ -131,10 +179,10 @@ namespace Windows
             buscador.Title = "Selecciona el logo de la compañía";
             buscador.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
 
-            string carpetaInicial = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "logos");
-            if (Directory.Exists(carpetaInicial))
+            string carpetaLogos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "logo");
+            if (Directory.Exists(carpetaLogos))
             {
-                buscador.InitialDirectory = carpetaInicial;
+                buscador.InitialDirectory = carpetaLogos;
             }
 
             if (buscador.ShowDialog() != DialogResult.OK)
@@ -149,7 +197,6 @@ namespace Windows
                 anterior.Dispose();
             }
 
-            string carpetaLogos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "logos");
             Directory.CreateDirectory(carpetaLogos);
 
             string extension = Path.GetExtension(origenSeleccionado);
@@ -160,8 +207,9 @@ namespace Windows
             {
                 byte[] bytesNuevaImagen = File.ReadAllBytes(origenSeleccionado);
                 File.WriteAllBytes(destinoLogo, bytesNuevaImagen);
+                GuardarCopiaEnProyecto(nombreSeguro + extension, bytesNuevaImagen);
 
-                rutaLogo = Path.Combine("Resources", "logos", nombreSeguro + extension);
+                rutaLogo = Path.Combine("Resources", "logo", nombreSeguro + extension);
                 MostrarImagenSinBloquear(rutaLogo);
             }
             catch (Exception ex)
@@ -211,17 +259,17 @@ namespace Windows
 
             if (!gestion.Iniciar())
             {
-                MessageBox.Show("No se ha podido abrir la base de datos de compañías.","Error",MessageBoxButtons.OK,MessageBoxIcon.Error);
+                MessageBox.Show("No se ha podido abrir la base de datos de compañías.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             try
             {
-                bool actualizado = gestion.CambiarInfo(nombreAnterior,compañia,telefono,correo,rutaLogo);
+                bool actualizado = gestion.CambiarInfo(nombreAnterior, compañia, telefono, correo, rutaLogo);
 
                 if (!actualizado)
                 {
-                    MessageBox.Show("No se ha podido actualizar la información de la compañía.","Error",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                    MessageBox.Show("No se ha podido actualizar la información de la compañía.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                     return;
                 }

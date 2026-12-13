@@ -1,5 +1,6 @@
 ﻿using FlightLib;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.IO;
@@ -67,7 +68,11 @@ namespace Windows
                         ? Convert.ToString(fila["logo"])
                         : "";
 
-                    Image img = CargarImagenSinBloquear(rutaLogo);
+                    string nombreCompañia = datos.Columns.Contains("nombre")
+                        ? Convert.ToString(fila["nombre"])
+                        : "";
+
+                    Image img = CargarImagenSinBloquear(rutaLogo, nombreCompañia);
                     fila["logo_imagen"] = (object)img ?? DBNull.Value;
                 }
 
@@ -103,27 +108,59 @@ namespace Windows
             }
         }
 
-        private Image CargarImagenSinBloquear(string ruta)
+        // Devuelve la ruta real del logo de una compañía, o "" si no se encuentra.
+        // Busca primero por el nombre del fichero guardado en la BD (da igual la carpeta que ponga la BD)
+        // y, si no está, por el nombre de la compañía (ej. "Air Europa" -> aireuropa.png)
+        private string BuscarLogo(string rutaBD, string nombreCompañia)
         {
-            if (string.IsNullOrWhiteSpace(ruta))
-                return null;
+            string baseExe = AppDomain.CurrentDomain.BaseDirectory;
 
-            string rutaNormalizada = ruta.Replace('/', '\\');
-
-            if (rutaNormalizada.StartsWith(@"..\..\logos\", StringComparison.OrdinalIgnoreCase))
+            // Carpetas donde puede estar el logo: junto al .exe y en la carpeta del proyecto
+            string[] carpetas =
             {
-                rutaNormalizada = Path.Combine("Resources", "logos", rutaNormalizada.Substring(@"..\..\logos\".Length));
-            }
-            else if (rutaNormalizada.StartsWith(@"logos\", StringComparison.OrdinalIgnoreCase))
+                Path.Combine(baseExe, "Resources", "logo"),
+                Path.GetFullPath(Path.Combine(baseExe, "..", "..", "Resources", "logo")),
+                Path.Combine(baseExe, "Resources", "logos"),            // por si quedan logos de la versión anterior
+                Path.GetFullPath(Path.Combine(baseExe, "..", "..", "logos"))
+            };
+
+            List<string> nombres = new List<string>();
+
+            if (!string.IsNullOrWhiteSpace(rutaBD))
             {
-                rutaNormalizada = Path.Combine("Resources", rutaNormalizada);
+                nombres.Add(Path.GetFileName(rutaBD.Replace('/', '\\')));
             }
 
-            string rutaResuelta = Path.IsPathRooted(rutaNormalizada)
-                ? rutaNormalizada
-                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rutaNormalizada);
+            if (!string.IsNullOrWhiteSpace(nombreCompañia))
+            {
+                string basico = nombreCompañia.ToLower().Replace(" ", "");
+                string[] extensiones = { ".png", ".jpg", ".jpeg", ".bmp", ".gif" };
+                foreach (string extension in extensiones)
+                {
+                    nombres.Add(basico + extension);
+                }
+            }
 
-            if (!File.Exists(rutaResuelta))
+            foreach (string nombre in nombres)
+            {
+                foreach (string carpeta in carpetas)
+                {
+                    string ruta = Path.Combine(carpeta, nombre);
+                    if (File.Exists(ruta))
+                    {
+                        return ruta;
+                    }
+                }
+            }
+
+            return "";
+        }
+
+        private Image CargarImagenSinBloquear(string rutaBD, string nombreCompañia)
+        {
+            string rutaResuelta = BuscarLogo(rutaBD, nombreCompañia);
+
+            if (rutaResuelta == "")
                 return null;
 
             byte[] bytesImagen = File.ReadAllBytes(rutaResuelta);
