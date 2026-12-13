@@ -74,7 +74,11 @@ namespace Windows
             Bitmap bmpIzquierda = new Bitmap(imagenAvionLateral);
             bmpIzquierda.RotateFlip(RotateFlipType.RotateNoneFlipX);
             imagenAvionLateralIzquierda = bmpIzquierda;
-            button_auto.BackgroundImage = Properties.Resources.play;
+            button_auto.BackgroundImage = estilo.ElegirImagen("play");
+            button_mover.BackgroundImage = estilo.ElegirImagen("mover");
+            button_deshacer.BackgroundImage = estilo.ElegirImagen("deshacer");
+            button_lento.BackgroundImage = estilo.ElegirImagen("lento");
+            button_rapido.BackgroundImage = estilo.ElegirImagen("rápido");
 
             // Radio ATC: se crea aquí y se muestra cuando el simulador ya está en pantalla (evento Shown)
             radio = new RadioATC(llistaVuelos, RadioCambioVuelo);
@@ -1245,6 +1249,7 @@ namespace Windows
                 if (!mensajeLlegadaMostrado)
                 {
                     mensajeLlegadaMostrado = true;
+                    button_auto.BackgroundImage = estilo.ElegirImagen("play");
                     MessageBox.Show("¡Todos los vuelos han llegado a su destino!", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -1270,7 +1275,7 @@ namespace Windows
             if (!simulacionActiva)
             {
                 simulacionActiva = true;
-                button_auto.BackgroundImage = Properties.Resources.pausa;
+                button_auto.BackgroundImage = estilo.ElegirImagen("pausa");
                 button_mover.Enabled = false;
 
                 RevisarConflictoInicial(); 
@@ -1284,7 +1289,7 @@ namespace Windows
             else
             {
                 simulacionActiva = false;
-                button_auto.BackgroundImage = Properties.Resources.play;
+                button_auto.BackgroundImage = estilo.ElegirImagen("play");
                 button_mover.Enabled = true;
                 reloj.Stop();
             }
@@ -1306,7 +1311,7 @@ namespace Windows
             }
 
             button_auto.Enabled = true;
-            button_auto.BackgroundImage = Properties.Resources.play;
+            button_auto.BackgroundImage = estilo.ElegirImagen("play");
             button_mover.Enabled = true;
 
             DistanciasLabel();
@@ -2186,7 +2191,7 @@ namespace Windows
                 i = i + 1;
             }
 
-            button_auto.BackgroundImage = Properties.Resources.play;
+            button_auto.BackgroundImage = estilo.ElegirImagen("play");
             button_auto.Enabled = true;
             button_mover.Enabled = true;
 

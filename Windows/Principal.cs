@@ -31,8 +31,8 @@ namespace Windows
             this.Text = "Deconflicting Tool - Menú principal ⋅ Usuario: " + usuario;
             this.usuarioActual = usuario;
 
-            pictureBoxTutorialLeft.Image = Properties.Resources.tutorial1;
-            pictureBoxTutorialRight.Image = Properties.Resources.tutorial2;
+            pictureBoxTutorialLeft.Image = estilo.ElegirImagen("tutorial1");
+            pictureBoxTutorialRight.Image = estilo.ElegirImagen("tutorial2");
 
             pictureBoxTutorialLeft.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBoxTutorialRight.SizeMode = PictureBoxSizeMode.Zoom;
@@ -53,11 +53,11 @@ namespace Windows
 
             if (mostrandoTutorialRadio)
             {
-                pictureBoxTutorialRight.Image = Properties.Resources.tutorial3;
+                pictureBoxTutorialRight.Image = estilo.ElegirImagen("tutorial3");
             }
             else
             {
-                pictureBoxTutorialRight.Image = Properties.Resources.tutorial2;
+                pictureBoxTutorialRight.Image = estilo.ElegirImagen("tutorial2");
             }
         }
 
