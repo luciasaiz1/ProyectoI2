@@ -55,7 +55,7 @@
             this.buttonAnadir.Name = "buttonAnadir";
             this.buttonAnadir.Size = new System.Drawing.Size(115, 25);
             this.buttonAnadir.TabIndex = 5;
-            this.buttonAnadir.Text = "Añadir";
+            this.buttonAnadir.Text = "Nueva zona";
             this.buttonAnadir.UseVisualStyleBackColor = true;
             // 
             // buttonCerrar
@@ -65,7 +65,7 @@
             this.buttonCerrar.Name = "buttonCerrar";
             this.buttonCerrar.Size = new System.Drawing.Size(115, 25);
             this.buttonCerrar.TabIndex = 6;
-            this.buttonCerrar.Text = "Cerrar";
+            this.buttonCerrar.Text = "Añadir cambios";
             this.buttonCerrar.UseVisualStyleBackColor = true;
             this.buttonCerrar.Click += new System.EventHandler(this.buttonCerrar_Click);
             // 
