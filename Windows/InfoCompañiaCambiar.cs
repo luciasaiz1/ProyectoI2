@@ -59,6 +59,12 @@ namespace Windows
                 return;
             }
 
+            if (!nuevoCorreo.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("El correo debe terminar en @gmail.com.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             compañia = nuevoNombre;
             telefono = nuevoTelefono;
             correo = nuevoCorreo;

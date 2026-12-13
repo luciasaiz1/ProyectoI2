@@ -70,6 +70,12 @@ namespace Windows
                 return;
             }
 
+            if (!correo.EndsWith("@gmail.com", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("El correo debe terminar en @gmail.com.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             GestionCompañias gestion = new GestionCompañias();
             if (!gestion.Iniciar())
             {
