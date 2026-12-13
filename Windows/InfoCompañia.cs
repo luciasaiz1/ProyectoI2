@@ -65,9 +65,21 @@ namespace Windows
             if (string.IsNullOrWhiteSpace(ruta))
                 return;
 
-            string rutaResuelta = Path.IsPathRooted(ruta)
-                ? ruta
-                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ruta);
+            string rutaNormalizada = ruta.Replace('/', '\\');
+
+            // Si venia d'una ruta antiga tipus "..\..\logos\..." o "logos\...", l'adaptem a "Resources\logos\..."
+            if (rutaNormalizada.StartsWith(@"..\..\logos\", StringComparison.OrdinalIgnoreCase))
+            {
+                rutaNormalizada = Path.Combine("Resources", "logos", rutaNormalizada.Substring(@"..\..\logos\".Length));
+            }
+            else if (rutaNormalizada.StartsWith(@"logos\", StringComparison.OrdinalIgnoreCase))
+            {
+                rutaNormalizada = Path.Combine("Resources", rutaNormalizada);
+            }
+
+            string rutaResuelta = Path.IsPathRooted(rutaNormalizada)
+                ? rutaNormalizada
+                : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, rutaNormalizada);
 
             if (!File.Exists(rutaResuelta))
                 return;
@@ -117,7 +129,7 @@ namespace Windows
             OpenFileDialog buscador = new OpenFileDialog();
 
             buscador.Title = "Selecciona el logo de la compañía";
-            buscador.Filter ="Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
+            buscador.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
 
             if (buscador.ShowDialog() != DialogResult.OK)
                 return;
@@ -131,7 +143,7 @@ namespace Windows
                 anterior.Dispose();
             }
 
-            string carpetaLogos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logos");
+            string carpetaLogos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "logos");
             Directory.CreateDirectory(carpetaLogos);
 
             string extension = Path.GetExtension(origenSeleccionado);
@@ -143,7 +155,7 @@ namespace Windows
                 byte[] bytesNuevaImagen = File.ReadAllBytes(origenSeleccionado);
                 File.WriteAllBytes(destinoLogo, bytesNuevaImagen);
 
-                rutaLogo = Path.Combine("logos", nombreSeguro + extension);
+                rutaLogo = Path.Combine("Resources", "logos", nombreSeguro + extension);
                 MostrarImagenSinBloquear(rutaLogo);
             }
             catch (Exception ex)
@@ -174,7 +186,7 @@ namespace Windows
                 gestion.Cerrar();
             }
         }
-        
+
 
         private void button_cambiar_Click(object sender, EventArgs e)
         {
